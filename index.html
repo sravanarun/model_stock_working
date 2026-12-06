@@ -4,235 +4,253 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Working Suggestion Catalog</title>
-  
+
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <style>
-    /* Warm Alabaster & Taupe Theme */
+    /* Crisp Slate & Deep Navy Executive Theme */
     :root {
-      --bg: #EAE6DF;           
-      --panel-bg: #F5F3EF;     
-      --card-bg: #FFFFFF;      
-      --text-main: #2C2A26;    
-      --text-muted: #736E65;   
-      --border: #D6D2C9;       
-      --accent: #827560;       
-      --success: #546B50;      
-      --danger: #965B5B;       
-      --primary-blue: #38bdf8; 
+      --bg: #F1F5F9;
+      --panel-bg: #FFFFFF;
+      --subtle-bg: #F8FAFC;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --gold: #B48A3E;
+      --success: #15803D;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    
+
     html.no-scroll, body.no-scroll { overflow: hidden !important; touch-action: none; }
-    body { background: var(--bg); color: var(--text-main); margin: 0; padding: 12px 14px 85px 14px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text-main); margin: 0; padding: 10px 14px 76px 14px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
 
-    .header { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    /* Top Header */
+    .header { width: 100%; max-width: 1240px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .header h2 { margin: 0; font-size: 1.35rem; color: var(--text-main); font-weight: 700; letter-spacing: -0.5px; }
-    .file-pill { font-size: 0.72rem; color: var(--text-muted); background: var(--panel-bg); border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
-    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    
-    .top-controls { width: 100%; max-width: 1200px; display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .search-input { flex: 1; min-width: 200px; background: #fff; border: 1px solid var(--border); color: var(--text-main); padding: 9px 12px; border-radius: 6px; font-size: 0.85rem; outline: none; transition: 0.2s; }
-    .search-input:focus { border-color: var(--accent); }
-    .sort-select { background: #fff; border: 1px solid var(--border); color: var(--text-main); padding: 9px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; outline: none; cursor: pointer; }
-    
-    .btn { background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border); padding: 9px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .btn:hover { border-color: var(--accent); }
-    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-accent:hover { opacity: 0.92; }
+    .header h2 { margin: 0; font-size: 1.15rem; color: var(--text-main); font-weight: 800; letter-spacing: -0.3px; }
+    .file-pill { font-size: 0.7rem; color: var(--text-muted); background: var(--panel-bg); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    .stats-bar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; background: var(--panel-bg); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 0.82rem; color: var(--text-muted); flex-wrap: wrap; gap: 8px; }
+    /* Controls */
+    .top-controls { width: 100%; max-width: 1240px; display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 200px; background: var(--panel-bg); border: 1px solid var(--border-strong); color: var(--text-main); padding: 7px 11px; border-radius: 6px; font-size: 0.82rem; outline: none; transition: 0.15s; }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.1); }
+    .sort-select { background: var(--panel-bg); border: 1px solid var(--border-strong); color: var(--text-main); padding: 7px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; outline: none; cursor: pointer; }
+
+    .btn { background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-strong); padding: 7px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s; }
+    .btn:hover { border-color: var(--accent); background: var(--subtle-bg); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { background: #162C49; border-color: #162C49; }
+
+    /* Stats Bar */
+    .stats-bar { width: 100%; max-width: 1240px; display: flex; justify-content: space-between; align-items: center; background: var(--panel-bg); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap; gap: 8px; }
     .stats-bar b { color: var(--text-main); }
     .stats-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .bulk-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .btn-mini { background: #fff; color: var(--text-main); border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: 0.15s; white-space: nowrap; }
-    .btn-mini:hover:not(:disabled) { border-color: var(--accent); background: #FAF8F5; }
-    .btn-mini-select { color: var(--success); border-color: #B9C8B6; background: #F4F8F3; }
+    .btn-mini { background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-strong); padding: 3px 9px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+    .btn-mini-select { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
     .btn-mini-select:hover:not(:disabled) { background: var(--success); color: #fff; border-color: var(--success); }
-    .btn-mini-clear { color: var(--danger); border-color: #D7BABA; background: #FAF3F3; }
+    .btn-mini-clear { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
     .btn-mini-clear:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-mini:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Upload Overlay */
+    /* Startup / Upload Overlay */
     .upload-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 999999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
     .upload-overlay.hidden { display: none; }
-    .upload-card { width: 100%; max-width: 480px; background: var(--panel-bg); border: 2px dashed var(--accent); border-radius: 14px; padding: 36px 26px; text-align: center; box-shadow: 0 12px 30px rgba(44,42,38,0.08); transition: 0.2s; }
-    .upload-card.dragover { background: #fff; border-color: var(--success); transform: scale(1.01); }
-    .upload-icon { font-size: 2.6rem; margin-bottom: 10px; }
-    .upload-title { font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
-    .upload-sub { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 18px; line-height: 1.45; }
-    .upload-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; border: none; padding: 11px 22px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-    .upload-status { margin-top: 16px; display: none; flex-direction: column; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+    .upload-card { width: 100%; max-width: 440px; background: var(--panel-bg); border: 1px solid var(--border-strong); border-radius: 12px; padding: 32px 24px; text-align: center; box-shadow: 0 12px 30px rgba(15,23,42,0.08); transition: 0.2s; }
+    .upload-card.dragover { border-color: var(--accent); background: var(--accent-soft); }
+    .upload-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .upload-title { font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
+    .upload-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45; }
+    .upload-btn { display: inline-flex; align-items: center; gap: 7px; background: var(--accent); color: #fff; border: none; padding: 10px 20px; border-radius: 7px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .upload-status { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .upload-fallback-box { display: none; margin-top: 8px; }
 
     /* Filter Drawer */
-    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(44, 42, 38, 0.5); z-index: 9999; backdrop-filter: blur(2px); }
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 9999; backdrop-filter: blur(2px); }
     .drawer-overlay.active { display: block; }
-    .filter-drawer { position: fixed; top: 0; right: -420px; width: 395px; max-width: 92vw; height: 100vh; height: 100dvh; background: var(--panel-bg); box-shadow: -5px 0 25px rgba(0,0,0,0.2); z-index: 10000; transition: right 0.25s ease; display: flex; flex-direction: column; overscroll-behavior: contain; }
+    .filter-drawer { position: fixed; top: 0; right: -410px; width: 385px; max-width: 92vw; height: 100vh; height: 100dvh; background: var(--subtle-bg); box-shadow: -6px 0 28px rgba(15,23,42,0.18); z-index: 10000; transition: right 0.22s ease; display: flex; flex-direction: column; overscroll-behavior: contain; }
     .filter-drawer.active { right: 0; }
-    
-    .drawer-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; flex-shrink: 0; }
-    .drawer-header h3 { margin: 0; font-size: 1.05rem; color: var(--text-main); }
-    .drawer-close { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 0; line-height: 1; }
-    
-    .drawer-body { padding: 14px 16px; overflow-y: auto; flex: 1; min-height: 0; display: block; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    
-    .num-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; padding: 8px; background: var(--panel-bg); border-radius: 6px; border: 1px solid var(--border); }
+    .drawer-header { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--panel-bg); flex-shrink: 0; }
+    .drawer-header h3 { margin: 0; font-size: 0.98rem; color: var(--text-main); font-weight: 800; }
+    .drawer-close { background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; padding: 0; line-height: 1; }
+    .drawer-body { padding: 12px 14px; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+    .num-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; padding: 7px 8px; background: var(--subtle-bg); border-radius: 6px; border: 1px solid var(--border); }
     .num-row:last-child { margin-bottom: 0; }
-    .num-lbl { font-size: 0.74rem; font-weight: 700; color: var(--text-main); }
+    .num-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-main); }
     .num-inputs { display: flex; gap: 6px; align-items: center; }
-    .num-inputs select, .num-inputs input { border: 1px solid var(--border); padding: 6px; border-radius: 4px; font-size: 0.75rem; outline: none; background: #fff; }
-    .num-inputs select { width: 104px; }
+    .num-inputs select, .num-inputs input { border: 1px solid var(--border-strong); padding: 5px 6px; border-radius: 4px; font-size: 0.74rem; outline: none; background: #fff; color: var(--text-main); }
+    .num-inputs select { width: 100px; }
     .num-inputs input { flex: 1; min-width: 0; }
-    
-    .filter-group { border: 1px solid var(--border); border-radius: 7px; background: #fff; margin-bottom: 10px; overflow: hidden; }
-    .fg-header { padding: 11px 14px; font-size: 0.82rem; font-weight: 700; color: var(--text-main); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; background: #fff; }
-    .fg-header:hover { background: #FAF8F5; }
-    .fg-header-right { display: flex; align-items: center; gap: 8px; }
-    .fg-header .count { color: #fff; background: var(--accent); padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; display: none; }
+
+    .filter-group { border: 1px solid var(--border); border-radius: 7px; background: var(--panel-bg); margin-bottom: 8px; overflow: hidden; }
+    .fg-header { padding: 9px 12px; font-size: 0.8rem; font-weight: 700; color: var(--text-main); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+    .fg-header:hover { background: var(--subtle-bg); }
+    .fg-header-right { display: flex; align-items: center; gap: 7px; }
+    .fg-header .count { color: #fff; background: var(--accent); padding: 1px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; display: none; }
     .fg-header .count.has-sel { display: inline-block; }
-    .fg-chevron { font-size: 0.72rem; color: var(--text-muted); transition: transform 0.18s ease; }
+    .fg-chevron { font-size: 0.7rem; color: var(--text-muted); transition: transform 0.16s ease; }
     .filter-group.is-open .fg-chevron { transform: rotate(180deg); }
 
     .fg-body { display: none; border-top: 1px solid var(--border); background: #fff; }
     .fg-body.open { display: block; }
-    .fg-controls { padding: 10px 12px 6px 12px; background: #FAF8F5; border-bottom: 1px solid #ECE8E1; }
-    .fg-search { width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.76rem; outline: none; background: #fff; }
+    .fg-controls { padding: 8px 10px 6px 10px; background: var(--subtle-bg); border-bottom: 1px solid var(--border); }
+    .fg-search { width: 100%; padding: 5px 9px; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 0.74rem; outline: none; background: #fff; }
     .fg-search:focus { border-color: var(--accent); }
-    .fg-quick-links { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.72rem; font-weight: 700; }
+    .fg-quick-links { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 0.7rem; font-weight: 700; }
     .fg-quick-links span { cursor: pointer; }
     .fg-link-all { color: var(--accent); }
     .fg-link-clear { color: var(--danger); }
 
-    .fg-list { max-height: 220px; overflow-y: auto; padding: 6px 12px 10px 12px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .fg-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 2px; font-size: 0.78rem; color: var(--text-main); cursor: pointer; border-bottom: 1px solid #F4F1EC; line-height: 1.3; }
+    .fg-list { max-height: 210px; overflow-y: auto; padding: 4px 10px 8px 10px; overscroll-behavior: contain; }
+    .fg-item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 2px; font-size: 0.76rem; color: var(--text-main); cursor: pointer; border-bottom: 1px solid #F1F5F9; line-height: 1.3; }
     .fg-item:last-child { border-bottom: none; }
-    .fg-item input { accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; }
+    .fg-item input { accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; width: 14px; height: 14px; cursor: pointer; }
     .fg-item span { word-break: break-word; }
-    
-    .drawer-footer { padding: 12px 16px; border-top: 1px solid var(--border); background: #fff; display: flex; gap: 10px; flex-shrink: 0; }
-    .drawer-footer button { flex: 1; padding: 10px; border-radius: 6px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text-main); font-size: 0.82rem; }
 
-    /* Main Layout */
-    .main-card { width: 100%; max-width: 1200px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; gap: 20px; align-items: flex-start; }
-    
-    .left-col { width: 470px; min-width: 470px; position: sticky; top: 15px; display: flex; flex-direction: column; gap: 10px; }
-    
-    .image-viewer { width: 100%; height: 470px; background: var(--card-bg); border-radius: 10px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: zoom-in; }
-    .image-viewer img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; opacity: 0; transition: opacity 0.2s ease-in-out; }
-    .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(44, 42, 38, 0.75); color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.68rem; pointer-events: none; backdrop-filter: blur(4px); }
-    
-    .img-loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--accent); font-size: 0.85rem; font-weight: 700; background: var(--card-bg); z-index: 5; }
-    .spinner { width: 36px; height: 36px; border: 3px solid #e2e8f0; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .drawer-footer { padding: 10px 14px; border-top: 1px solid var(--border); background: var(--panel-bg); display: flex; gap: 8px; flex-shrink: 0; }
+    .drawer-footer button { flex: 1; padding: 9px; border-radius: 6px; font-weight: 700; cursor: pointer; border: 1px solid var(--border-strong); background: var(--subtle-bg); color: var(--text-main); font-size: 0.8rem; }
+
+    /* Main Workspace Card */
+    .main-card { width: 100%; max-width: 1240px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; gap: 18px; align-items: flex-start; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+
+    .left-col { width: 460px; min-width: 460px; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .image-viewer { width: 100%; height: 460px; background: #FFFFFF; border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: zoom-in; }
+    .image-viewer img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.18s ease-in-out; }
+    .zoom-hint { position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.72); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.66rem; pointer-events: none; font-weight: 600; }
+
+    .img-loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--accent); font-size: 0.8rem; font-weight: 700; background: #fff; z-index: 5; }
+    .spinner { width: 30px; height: 30px; border: 3px solid #E2E8F0; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .img-fallback { color: var(--text-muted); font-size: 0.85rem; text-align: center; display: none; padding: 20px; z-index: 6; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--card-bg); }
+    .img-fallback { color: var(--text-muted); font-size: 0.82rem; text-align: center; display: none; padding: 20px; z-index: 6; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: #fff; }
 
-    /* Right Details Panel */
-    .details-panel { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .d-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .d-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
-    .d-title { font-size: 1.55rem; font-weight: 800; color: var(--text-main); font-family: monospace; line-height: 1.1; }
-    .info-btn { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--accent); font-size: 0.75rem; font-weight: 800; font-style: italic; font-family: Georgia, serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: 0.15s; flex-shrink: 0; }
-    .info-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .wt-range-badge { font-size: 0.8rem; font-weight: 700; color: var(--accent); background: #fff; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border); display: inline-block; margin-bottom: 4px; }
-    .d-meta { font-size: 0.78rem; color: var(--text-muted); word-break: break-word; line-height: 1.35; }
+    /* Compact Right Details Panel */
+    .details-panel { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
-    .d-header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
-    .status-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-    .status-tag { background: #F4EAD5; color: #7C5A21; border: 1px solid #DFC79A; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; line-height: 1.3; }
-    .status-tag.tag-ms { background: #F8E6E6; color: #8A3B3B; border-color: #DFB5B5; }
-    .status-tag.tag-type { background: #E6F0EC; color: #2D5A47; border-color: #B9D4C9; }
-    .badge-sel { background: var(--success); color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; display: none; white-space: nowrap; }
-    
-    .specs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .spec-box { background: #fff; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--border); }
-    .spec-box.span-3 { grid-column: span 3; }
-    .spec-lbl { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
-    .spec-val { font-size: 0.82rem; font-weight: 600; color: var(--text-main); margin-top: 2px; word-wrap: break-word; white-space: normal; }
+    .d-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .d-title-group { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .d-title { font-size: 1.4rem; font-weight: 800; color: var(--text-main); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.1; letter-spacing: -0.3px; }
+    .wt-pill { font-size: 0.76rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; border: 1px solid #BFDBFE; white-space: nowrap; }
 
-    /* 5-Column Sales Strip */
-    .sales-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .sales-box { background: #fff; padding: 6px 7px; border-radius: 6px; border: 1px solid var(--border); text-align: center; }
-    .sales-box.has-sales { border-color: #C7BEA9; background: #FCFBF8; }
-    .sales-lbl { font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; line-height: 1.2; }
-    .sales-val { font-size: 0.9rem; font-weight: 800; color: var(--text-main); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .sales-val.zero { color: #B8B2A6; font-weight: 600; }
+    .d-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+    .pill-badge { padding: 3px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; line-height: 1.25; }
+    .pill-sel { background: var(--success); color: #fff; display: none; }
+    .pill-other-ag { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); cursor: pointer; display: none; transition: 0.15s; }
+    .pill-other-ag:hover { background: #FEF3C7; border-color: #F59E0B; }
+    .pill-ms { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); text-transform: uppercase; }
 
-    .remarks-input { width: 100%; background: #fff; border: 1px dashed var(--accent); padding: 9px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--text-main); outline: none; }
-    .remarks-input:focus { border-style: solid; }
+    /* AG + Category/Cluster Compact Line */
+    .ag-block { display: flex; flex-direction: column; gap: 2px; background: var(--subtle-bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+    .ag-text { font-size: 0.76rem; font-weight: 700; color: var(--text-main); word-break: break-word; line-height: 1.3; }
+    .cat-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-sub span b { color: var(--text-main); }
 
-    /* Gliding Tray */
-    .tray { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; }
-    .tray-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .tray-title { font-size: 0.75rem; font-weight: 700; color: var(--text-main); }
+    /* Unified Slender Horizontal Strips (Upright Compact Cells) */
+    .compact-strip { display: flex; align-items: stretch; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .strip-cell { flex: 1; min-width: 0; padding: 5px 7px; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .strip-cell:last-child { border-right: none; }
+    .strip-cell.wide { flex: 1.5; }
+    .strip-lbl { font-size: 0.56rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); line-height: 1.1; white-space: nowrap; }
+    .strip-val { font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-top: 2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
+    .strip-val.val-comp { color: var(--danger); font-size: 0.72rem; }
+    .strip-val.val-zero { color: #CBD5E1; font-weight: 600; }
+    .strip-cell.has-sales { background: #F8FAFC; }
+    .strip-cell.has-sales .strip-val { color: var(--accent); font-weight: 800; }
+
+    /* Remarks Input */
+    .remarks-input { width: 100%; background: var(--subtle-bg); border: 1px dashed var(--border-strong); padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--text-main); outline: none; transition: 0.15s; }
+    .remarks-input:focus { background: #fff; border-style: solid; border-color: var(--accent); }
+
+    /* Variants Tray */
+    .tray { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 7px; display: flex; flex-direction: column; overflow: hidden; }
+    .tray-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--subtle-bg); border-bottom: 1px solid var(--border); }
+    .tray-title { font-size: 0.72rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.25px; }
     .tray-sel-hint { font-size: 0.7rem; color: var(--success); font-weight: 700; }
-    .tray-scroll { max-height: 190px; overflow-y: auto; overflow-x: auto; overscroll-behavior: contain; }
+    .tray-scroll { max-height: 235px; overflow-y: auto; overflow-x: auto; overscroll-behavior: contain; }
     .tray-table { width: 100%; border-collapse: collapse; font-size: 0.73rem; text-align: left; }
-    .tray-table th { color: var(--text-muted); padding: 5px 5px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; font-size: 0.66rem; z-index: 2; white-space: nowrap; }
-    .tray-table td { padding: 5px 5px; border-bottom: 1px solid #f2f0ec; color: var(--text-main); white-space: nowrap; }
-    .tray-table tbody tr { cursor: pointer; transition: background 0.12s; }
-    .tray-table tbody tr:hover { background: #FAF8F5; }
-    .tray-table tbody tr.row-selected { background: #EEF4EC; }
-    .var-chk { width: 15px; height: 15px; accent-color: var(--success); cursor: pointer; vertical-align: middle; margin: 0; }
-    .mini-pill { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; background: #F0ECE3; color: var(--text-main); }
-    .mini-pill.ms-active { background: #F8E6E6; color: #8A3B3B; }
+    .tray-table th { color: var(--text-muted); padding: 5px 6px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.2px; z-index: 2; white-space: nowrap; }
+    .tray-table td { padding: 5px 6px; border-bottom: 1px solid #F1F5F9; color: var(--text-main); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tray-table tbody tr { cursor: pointer; transition: background 0.1s; border-left: 3px solid transparent; }
+    .tray-table tbody tr:hover { background: #F8FAFC; }
+    .tray-table tbody tr.row-selected { background: var(--success-bg); }
+    .tray-table tbody tr.row-focused { border-left-color: var(--accent); background: #EFF6FF; }
+    .tray-table tbody tr.row-selected.row-focused { background: #DCFCE7; border-left-color: var(--success); }
 
-    /* Bottom Actions */
-    .actions-bar { position: sticky; bottom: 0; left: 0; width: 100%; max-width: 1200px; background: rgba(245, 243, 239, 0.95); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; box-shadow: 0 -8px 25px rgba(0,0,0,0.08); z-index: 500; }
-    .btn-nav { background: #fff; color: var(--text-main); border: 1px solid var(--border); padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
-    .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
-    
+    .var-chk { width: 14px; height: 14px; accent-color: var(--success); cursor: pointer; vertical-align: middle; margin: 0; }
+    .key-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 3px; background: var(--subtle-bg); border: 1px solid var(--border-strong); color: var(--text-muted); font-size: 0.62rem; font-weight: 700; font-family: monospace; margin-right: 4px; vertical-align: middle; }
+    .row-focused .key-badge { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .mini-ms { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 0.62rem; font-weight: 700; background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .shortcut-bar { font-size: 0.66rem; color: var(--text-muted); padding: 5px 10px; background: var(--subtle-bg); border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .shortcut-bar kbd { background: #fff; border: 1px solid var(--border-strong); border-radius: 3px; padding: 0px 4px; font-size: 0.64rem; font-family: monospace; color: var(--text-main); font-weight: 700; }
+
+    /* Bottom Actions Bar */
+    .actions-bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 1240px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border: 1px solid var(--border-strong); border-radius: 9px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 24px rgba(15,23,42,0.1); z-index: 500; }
+    .btn-nav { background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-strong); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.82rem; }
+    .btn-nav:hover:not(:disabled) { border-color: var(--accent); background: var(--subtle-bg); }
+    .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
     .btn-action-group { display: flex; gap: 8px; }
-    .btn-skip { background: #fff; color: var(--text-muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .btn-confirm { background: var(--success); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .btn-confirmed { background: var(--danger); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .btn-skip { background: var(--subtle-bg); color: var(--text-muted); border: 1px solid var(--border-strong); padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .btn-confirm { background: var(--success); color: #fff; border: none; padding: 8px 22px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .btn-confirmed { background: var(--danger); color: #fff; border: none; padding: 8px 22px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
 
     /* Lightbox Modal */
-    .lightbox-modal { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(20, 18, 16, 0.95); z-index: 100000; align-items: center; justify-content: center; flex-direction: column; padding: 16px; backdrop-filter: blur(12px); user-select: none; }
+    .lightbox-modal { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.94); z-index: 100000; align-items: center; justify-content: center; flex-direction: column; padding: 14px; backdrop-filter: blur(10px); user-select: none; }
     .lightbox-modal.active { display: flex; }
-    .lightbox-header { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
-    .lightbox-meta { display: flex; align-items: center; gap: 8px; color: #fff; flex-wrap: wrap; }
-    .lightbox-badge { font-size: 1.3rem; font-weight: 800; color: var(--primary-blue); font-family: monospace; }
-    .lightbox-tag { font-size: 0.78rem; color: #EAE6DF; background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
-    .lightbox-tag-wt { font-size: 0.8rem; font-weight: 700; color: #38bdf8; border-color: #0284c7; background: rgba(56, 189, 248, 0.1); }
-    
-    .lightbox-close-btn { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); width: 38px; height: 38px; border-radius: 50%; font-size: 1.2rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    
-    .lightbox-body { width: 100%; max-width: 900px; height: calc(100vh - 160px); max-height: 800px; background: #ffffff; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
-    .lightbox-body img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.2s; }
-    
-    .lightbox-actions-bar { margin-top: 12px; width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 16px; backdrop-filter: blur(8px); }
+    .lightbox-header { width: 100%; max-width: 920px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .lightbox-meta { display: flex; align-items: center; gap: 7px; color: #fff; flex-wrap: wrap; }
+    .lightbox-badge { font-size: 1.25rem; font-weight: 800; color: #38BDF8; font-family: monospace; }
+    .lightbox-tag { font-size: 0.74rem; color: #E2E8F0; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.18); }
+    .lightbox-tag-wt { font-weight: 700; color: #7DD3FC; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.12); }
+    .lightbox-tag-warn { font-weight: 700; color: #FDE68A; border-color: rgba(245,158,11,0.6); background: rgba(245,158,11,0.2); display: none; }
+    .lightbox-close-btn { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-    /* Modals (Export + Info Popup) */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(44, 42, 38, 0.6); z-index: 200000; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+    .lightbox-body { width: 100%; max-width: 920px; height: calc(100vh - 155px); max-height: 780px; background: #ffffff; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+    .lightbox-body img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.18s; }
+    .lightbox-actions-bar { margin-top: 10px; width: 100%; max-width: 920px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; padding: 8px 14px; }
+
+    /* Modals (Export + Cross-AG Inspector) */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 200000; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
     .modal-overlay.active { display: flex; }
-    .modal-card { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 22px; width: 90%; max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); max-height: 88vh; overflow-y: auto; }
-    .modal-card h3 { margin: 0 0 6px 0; color: var(--text-main); font-size: 1.15rem; }
+    .modal-card { background: var(--panel-bg); border: 1px solid var(--border-strong); border-radius: 10px; padding: 20px; width: 92%; max-width: 470px; box-shadow: 0 20px 40px rgba(15,23,42,0.28); max-height: 85vh; overflow-y: auto; }
+    .modal-card h3 { margin: 0 0 6px 0; color: var(--text-main); font-size: 1.05rem; font-weight: 800; }
     .exp-summary { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px; }
-    .exp-btn { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--border); padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
-    .pdf-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 15px; }
-    .pdf-checks label { font-size: 0.76rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .exp-btn { display: flex; justify-content: space-between; align-items: center; background: var(--subtle-bg); border: 1px solid var(--border-strong); padding: 11px 13px; border-radius: 7px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
+    .exp-btn:hover { border-color: var(--accent); }
+    .pdf-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; background: var(--subtle-bg); border: 1px solid var(--border); padding: 10px; border-radius: 7px; margin-bottom: 12px; }
+    .pdf-checks label { font-size: 0.75rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-    /* Info Popup Card */
-    .info-modal-card { max-width: 420px; padding: 18px 20px; }
-    .info-row { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin-top: 8px; }
-    .info-row-lbl { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
-    .info-row-val { font-size: 0.84rem; font-weight: 600; color: var(--text-main); word-break: break-word; line-height: 1.35; }
+    .other-ag-item { background: var(--subtle-bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+    .other-ag-title { font-size: 0.72rem; font-weight: 800; color: var(--warn); word-break: break-word; }
+    .other-ag-vars { font-size: 0.74rem; font-family: monospace; color: var(--text-main); margin-top: 4px; line-height: 1.45; }
 
     @media (max-width: 980px) {
-      body { padding: 8px 8px 75px 8px; }
-      .main-card { flex-direction: column; align-items: center; gap: 14px; padding: 12px; border: none; background: transparent; }
-      .left-col { width: 100%; min-width: 0; max-width: 100%; position: relative; top: 0; } 
-      .image-viewer { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px; border: 1px solid var(--border); }
-      .details-panel { width: 100%; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
-      .specs-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      .spec-box.span-3 { grid-column: span 2; }
-      .sales-strip { grid-template-columns: repeat(3, 1fr); }
-      .btn-nav, .btn-confirm, .btn-skip, .btn-confirmed { padding: 10px 12px; font-size: 0.8rem; }
-      .lightbox-body { height: calc(100vh - 180px); border: none; border-radius: 8px; }
-      .lightbox-actions-bar { padding: 8px; }
+      body { padding: 8px 8px 72px 8px; }
+      .main-card { flex-direction: column; gap: 12px; padding: 10px; }
+      .left-col { width: 100%; min-width: 0; position: relative; top: 0; }
+      .image-viewer { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+      .details-panel { width: 100%; }
+      .compact-strip { flex-wrap: wrap; }
+      .strip-cell { min-width: 33.33%; border-bottom: 1px solid var(--border); }
+      .shortcut-bar { display: none; }
+      .actions-bar { width: calc(100% - 16px); padding: 8px 10px; }
+      .btn-nav, .btn-confirm, .btn-skip, .btn-confirmed { padding: 8px 12px; font-size: 0.78rem; }
+      .lightbox-body { height: calc(100vh - 170px); }
     }
   </style>
 </head>
@@ -241,19 +259,18 @@
   <!-- Hidden File Input -->
   <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFileSelect(event)">
 
-  <!-- Startup / Upload Overlay -->
+  <!-- Startup / Auto-Fetch Overlay -->
   <div class="upload-overlay" id="uploadOverlay">
     <div class="upload-card" id="dropZone">
       <div class="upload-icon">📊</div>
-      <div class="upload-title">Upload Suggestion Report</div>
-      <div class="upload-sub">
-        Drop your raw Excel file here (e.g. <b>Suggestion_report.xlsx</b>) or browse.<br>
-        Karat, Size, Finding &amp; Prolif are decoded automatically from the 14-digit SKU.
-      </div>
-      <button type="button" class="upload-btn" onclick="document.getElementById('excelFileInput').click()">📂 Choose Excel File</button>
+      <div class="upload-title" id="overlayTitle">Loading Catalog Data</div>
+      <div class="upload-sub" id="overlaySub">Fetching <b>data.xlsx</b> directly from repository...</div>
       <div class="upload-status" id="uploadStatus">
         <div class="spinner"></div>
-        <span id="uploadStatusText">Reading Excel file...</span>
+        <span id="uploadStatusText">Fetching data.xlsx...</span>
+      </div>
+      <div class="upload-fallback-box" id="uploadFallbackBox">
+        <button type="button" class="upload-btn" onclick="document.getElementById('excelFileInput').click()">📂 Choose Excel File</button>
       </div>
     </div>
   </div>
@@ -270,7 +287,7 @@
   </div>
 
   <div class="top-controls">
-    <input type="text" class="search-input" id="searchBox" placeholder="Search SKU, Design, AG, MS Status, SKU Type..." oninput="debounceFilter()">
+    <input type="text" class="search-input" id="searchBox" placeholder="Search Variant, Design, AG, Category, Cluster, MS Status..." oninput="debounceFilter()">
     <select class="sort-select" id="sortSelect" onchange="applyFilters()" title="Sort filtered designs">
       <option value="default">Sort: Default</option>
       <option value="nat_desc">National Sales ↓</option>
@@ -280,17 +297,17 @@
       <option value="wt_asc">Weight ↑</option>
       <option value="wt_desc">Weight ↓</option>
     </select>
-    <button class="btn" onclick="toggleDrawer()">⧸⧸⧸ Filters (<span id="active-filter-count">0</span>)</button>
+    <button class="btn" onclick="toggleDrawer()">☰ Filters (<span id="active-filter-count">0</span>)</button>
   </div>
 
   <div class="stats-bar">
-    <div>Filtered Designs: <b id="stat-designs">0</b> <span style="font-weight:400;">(Total Variants: <span id="stat-vars">0</span>)</span></div>
+    <div>Filtered Designs: <b id="stat-designs">0</b> <span style="font-weight:400;">(Variants: <span id="stat-vars">0</span>)</span></div>
     <div class="stats-right">
       <div class="bulk-actions">
         <button type="button" class="btn-mini btn-mini-select" id="btnSelectFiltered" onclick="selectAllFiltered()" title="Select all variants in current filter">✓ Select Filtered</button>
-        <button type="button" class="btn-mini btn-mini-clear" id="btnClearSelected" onclick="clearAllSelected()" title="Clear all selected designs and variants" disabled>✕ Clear Selected</button>
+        <button type="button" class="btn-mini btn-mini-clear" id="btnClearSelected" onclick="clearAllSelected()" title="Clear all selected variants" disabled>✕ Clear Selected</button>
       </div>
-      <div>Viewing: <b id="stat-idx">0</b> of <span id="stat-max">0</span></div>
+      <div>Viewing: <b id="stat-idx">0</b> / <span id="stat-max">0</span></div>
     </div>
   </div>
 
@@ -300,68 +317,84 @@
         <div class="img-loader" id="mainLoader"><div class="spinner"></div><span>Loading image...</span></div>
         <img id="mainImg" src="" onerror="handleImgErr(this, 'mainLoader', 'mainFallback')">
         <div class="img-fallback" id="mainFallback">
-          <div style="font-size: 2.2rem; margin-bottom: 6px;">🖼️</div>
+          <div style="font-size: 2rem; margin-bottom: 6px;">🖼️</div>
           <div style="font-weight: 700; color: var(--text-muted);">No Catalog Image</div>
         </div>
-        <div class="zoom-hint">🔍 Tap to open window</div>
+        <div class="zoom-hint">🔍 Click or press Z</div>
       </div>
     </div>
 
     <div class="details-panel">
+      <!-- Row 1: Design + WT + Status / Cross-AG / Selection Badges -->
       <div class="d-header">
-        <div style="min-width:0;">
-          <div class="d-title-row">
-            <div class="d-title" id="dispDesign">---</div>
-            <button type="button" class="info-btn" id="infoBtn" title="Additional Details" onclick="openInfoModal()">i</button>
-          </div>
-          <div class="wt-range-badge" id="dispWtRange">WT: -</div>
-          <div class="d-meta" id="dispMeta">---</div>
+        <div class="d-title-group">
+          <div class="d-title" id="dispDesign">---</div>
+          <span class="wt-pill" id="dispWtRange">WT: -</span>
         </div>
-        <div class="d-header-right">
-          <div class="status-tags" id="dispStatusTags"></div>
-          <div class="badge-sel" id="dispSelBadge">✓ CONFIRMED</div>
+        <div class="d-badges">
+          <span class="pill-badge pill-other-ag" id="dispOtherAgBadge" onclick="openOtherAgModal()" title="Click to see which AG(s) already have this design selected">⚠ Other AG</span>
+          <span id="dispMsBadges" style="display:inline-flex; gap:4px;"></span>
+          <span class="pill-badge pill-sel" id="dispSelBadge">✓ CONFIRMED</span>
         </div>
       </div>
 
-      <!-- AG & Key Status Specs -->
-      <div class="specs-grid">
-        <div class="spec-box span-3"><div class="spec-lbl">AG Group</div><div class="spec-val" id="spAg">-</div></div>
-        <div class="spec-box"><div class="spec-lbl">SKU Type</div><div class="spec-val" id="spSkuType">-</div></div>
-        <div class="spec-box"><div class="spec-lbl">MS Status</div><div class="spec-val" id="spMsStatus">-</div></div>
-        <div class="spec-box"><div class="spec-lbl">MS Check</div><div class="spec-val" id="spMsCheck">-</div></div>
-        <div class="spec-box"><div class="spec-lbl">Karat</div><div class="spec-val" id="spKarat">-</div></div>
-        <div class="spec-box"><div class="spec-lbl">Finding / Prolif</div><div class="spec-val" id="spFindProlif">-</div></div>
-        <div class="spec-box"><div class="spec-lbl">Complexity</div><div class="spec-val" id="spComplexity" style="color:var(--danger);">-</div></div>
+      <!-- Row 2: AG + Category / Cluster -->
+      <div class="ag-block">
+        <div class="ag-text" id="spAg">-</div>
+        <div class="cat-sub">
+          <span>Category: <b id="spCategory">-</b></span>
+          <span>•</span>
+          <span>Cluster: <b id="spCluster">-</b></span>
+        </div>
       </div>
 
-      <!-- 5 Sales Metrics Strip -->
-      <div class="sales-strip">
-        <div class="sales-box" id="boxBtq"><div class="sales-lbl">BTQ Sales</div><div class="sales-val" id="spBtq">-</div></div>
-        <div class="sales-box" id="boxCluster"><div class="sales-lbl">Cluster</div><div class="sales-val" id="spClusterSales">-</div></div>
-        <div class="sales-box" id="boxRegion"><div class="sales-lbl">Region</div><div class="sales-val" id="spRegion">-</div></div>
-        <div class="sales-box" id="boxUnified"><div class="sales-lbl">Unified Reg</div><div class="sales-val" id="spUnified">-</div></div>
-        <div class="sales-box" id="boxNational"><div class="sales-lbl">National</div><div class="sales-val" id="spNational">-</div></div>
+      <!-- Row 3: Compact Upright Horizontal Specs Strip -->
+      <div class="compact-strip">
+        <div class="strip-cell"><div class="strip-lbl">Karat</div><div class="strip-val" id="spKarat">-</div></div>
+        <div class="strip-cell"><div class="strip-lbl">Finding</div><div class="strip-val" id="spFinding">-</div></div>
+        <div class="strip-cell"><div class="strip-lbl">Prolif</div><div class="strip-val" id="spProlif">-</div></div>
+        <div class="strip-cell wide"><div class="strip-lbl">Complexity</div><div class="strip-val val-comp" id="spComplexity">-</div></div>
+        <div class="strip-cell"><div class="strip-lbl">Attr</div><div class="strip-val" id="spAttr">-</div></div>
+        <div class="strip-cell"><div class="strip-lbl">MS Status</div><div class="strip-val" id="spMsStatus">-</div></div>
       </div>
 
-      <input type="text" class="remarks-input" id="dispRemark" placeholder="✎ Add Recognised Remark (Saves to Excel)..." oninput="saveRemark(this.value)">
+      <!-- Row 4: Compact Upright Horizontal Sales Strip -->
+      <div class="compact-strip">
+        <div class="strip-cell" id="boxBtq"><div class="strip-lbl">BTQ</div><div class="strip-val" id="spBtq">-</div></div>
+        <div class="strip-cell" id="boxCluster"><div class="strip-lbl">Cluster</div><div class="strip-val" id="spClusterSales">-</div></div>
+        <div class="strip-cell" id="boxRegion"><div class="strip-lbl">Region</div><div class="strip-val" id="spRegion">-</div></div>
+        <div class="strip-cell" id="boxUnified"><div class="strip-lbl">Unified</div><div class="strip-val" id="spUnified">-</div></div>
+        <div class="strip-cell" id="boxNational"><div class="strip-lbl">National</div><div class="strip-val" id="spNational">-</div></div>
+      </div>
 
+      <!-- Row 5: Remarks -->
+      <input type="text" class="remarks-input" id="dispRemark" placeholder="✎ Add Recognised Remark (saves to Excel)..." oninput="saveRemark(this.value)">
+
+      <!-- Row 6: Variants Tray -->
       <div class="tray">
         <div class="tray-header">
-          <div class="tray-title">Filtered Variants (<span id="trayCount">0</span>)</div>
+          <div class="tray-title">Variants (<span id="trayCount">0</span>)</div>
           <div class="tray-sel-hint" id="traySelHint"></div>
         </div>
-        <div class="tray-scroll">
+        <div class="tray-scroll" id="trayScroll">
           <table class="tray-table">
             <thead>
               <tr>
-                <th style="width:28px; text-align:center;">
+                <th style="width:48px; text-align:center;">
                   <input type="checkbox" class="var-chk" id="chkAllVars" title="Select all variants of this design" onchange="toggleSelectAllInDesign(this.checked)">
                 </th>
-                <th>SKU</th><th>Size</th><th>Find</th><th>Prolif</th><th>Wt (g)</th><th>Val (₹)</th><th>Type / MS</th>
+                <th>Variant</th><th>Size</th><th>Find</th><th>Prolif</th><th style="text-align:right;">Wt (g)</th><th style="text-align:right;">Val (₹)</th><th>MS</th>
               </tr>
             </thead>
             <tbody id="trayBody"></tbody>
           </table>
+        </div>
+        <div class="shortcut-bar">
+          <span><kbd>←</kbd><kbd>→</kbd> Design</span>
+          <span><kbd>Space</kbd> Toggle All</span>
+          <span><kbd>1</kbd>-<kbd>9</kbd> Quick Pick</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> + <kbd>Enter</kbd> Pick Row</span>
+          <span><kbd>Z</kbd> Zoom</span>
         </div>
       </div>
     </div>
@@ -376,7 +409,7 @@
     <button class="btn-nav" id="btnNext" onclick="nav(1)">Next →</button>
   </div>
 
-  <!-- Detailed Floating Lightbox -->
+  <!-- Lightbox Modal -->
   <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox(event)">
     <div class="lightbox-header">
       <div class="lightbox-meta">
@@ -384,16 +417,17 @@
         <span class="lightbox-tag" id="lbAgTag">-</span>
         <span class="lightbox-tag lightbox-tag-wt" id="lbWtTag">WT: -</span>
         <span class="lightbox-tag" id="lbSalesTag">Nat: -</span>
-        <span class="lightbox-tag" id="lbIndexTag">0 of 0</span>
+        <span class="lightbox-tag lightbox-tag-warn" id="lbOtherAgTag">⚠ Other AG</span>
+        <span class="lightbox-tag" id="lbIndexTag">0 / 0</span>
       </div>
       <button class="lightbox-close-btn" onclick="closeLightbox(event)">✕</button>
     </div>
 
     <div class="lightbox-body" id="lbBody">
-      <div class="img-loader" id="lbLoader"><div class="spinner"></div><span>Loading full-size preview...</span></div>
+      <div class="img-loader" id="lbLoader"><div class="spinner"></div><span>Loading preview...</span></div>
       <img id="lbImg" src="" onerror="handleImgErr(this, 'lbLoader', 'lbFallback')">
       <div class="img-fallback" id="lbFallback" style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%;">
-        <div style="font-size: 3rem;">🖼️</div><div style="font-weight: 700; color: #334155;">No Catalog Image Found</div>
+        <div style="font-size: 2.6rem;">🖼️</div><div style="font-weight: 700; color: #64748B;">No Catalog Image Found</div>
       </div>
     </div>
 
@@ -411,74 +445,75 @@
   <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
   <div class="filter-drawer" id="filterDrawer">
     <div class="drawer-header"><h3>Working Filters</h3><button class="drawer-close" onclick="toggleDrawer()">×</button></div>
-    <div class="drawer-body" id="drawerBody">
-      <!-- Injected by JS -->
-    </div>
+    <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-footer">
       <button onclick="resetFilters()">Reset All</button>
-      <button style="background:var(--accent); color:#fff; border-color:var(--accent);" onclick="toggleDrawer()">Apply Filters</button>
+      <button style="background:var(--accent); color:#fff; border-color:var(--accent);" onclick="toggleDrawer()">Apply</button>
     </div>
   </div>
 
-  <!-- Additional Details (Info) Popup -->
-  <div class="modal-overlay" id="infoModal" onclick="closeInfoModal(event)">
-    <div class="modal-card info-modal-card">
+  <!-- Cross-AG Inspector Modal -->
+  <div class="modal-overlay" id="otherAgModal" onclick="closeOtherAgModal(event)">
+    <div class="modal-card">
       <h3 style="display:flex; justify-content:space-between; align-items:center;">
-        <span>Additional Details</span>
-        <button style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted);" onclick="document.getElementById('infoModal').classList.remove('active')">×</button>
+        <span>Already Selected in Other AG(s)</span>
+        <button style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--text-muted);" onclick="document.getElementById('otherAgModal').classList.remove('active')">×</button>
       </h3>
-      <div id="infoModalBody"></div>
+      <div class="exp-summary" id="otherAgSummary"></div>
+      <div id="otherAgModalBody"></div>
     </div>
   </div>
 
   <!-- Export Modal -->
   <div class="modal-overlay" id="exportModal" onclick="closeModal(event)">
     <div class="modal-card">
-      <h3 style="display:flex; justify-content:space-between;">Export Format <button style="background:none; border:none; font-size:1.2rem; cursor:pointer;" onclick="document.getElementById('exportModal').classList.remove('active')">×</button></h3>
+      <h3 style="display:flex; justify-content:space-between;">Export Format <button style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-muted);" onclick="document.getElementById('exportModal').classList.remove('active')">×</button></h3>
       <div class="exp-summary" id="exportSummary">0 designs • 0 variants selected</div>
-      
+
       <div class="exp-btn" onclick="exportExcel()">
-        <div><b>📊 Download Master Excel (.xlsx)</b><div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Exports all original columns + decoded fields &amp; Remarks</div></div>
+        <div><b>📊 Download Master Excel (.xlsx)</b><div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">Exports original columns + Recognised Remarks</div></div>
         <b style="color:var(--accent);">→</b>
       </div>
 
       <div class="pdf-checks">
-        <label><input type="checkbox" id="pdfChkVar" checked> SKUs &amp; Sizes</label>
+        <label><input type="checkbox" id="pdfChkVar" checked> Variants</label>
         <label><input type="checkbox" id="pdfChkWt" checked> Weight Range</label>
         <label><input type="checkbox" id="pdfChkAg" checked> AG Group</label>
         <label><input type="checkbox" id="pdfChkSales" checked> Sales Summary</label>
       </div>
 
       <div class="exp-btn" style="background:var(--accent); border-color:var(--accent);" onclick="exportPDF()">
-        <div><b style="color:#fff;">📄 Generate 2x2 Visual PDF</b><div style="font-size:0.75rem; color:#e0dcd3; margin-top:2px;">Standard printable layout</div></div>
+        <div><b style="color:#fff;">📄 Generate 2x2 Visual PDF</b><div style="font-size:0.74rem; color:#CBD5E1; margin-top:2px;">Standard printable layout</div></div>
         <b style="color:#fff;">→</b>
       </div>
     </div>
   </div>
 
   <script>
+    const DATA_FILE_URL = './data.xlsx';
+
     let rawHeaders = [];
     let rawData = [];
-    let filteredGroups = []; 
-    let selectedVariants = new Set(); // Stores individually selected SKU codes
-    let remarksMap = {}; 
+    let designAllRowsMap = new Map(); // Design -> all rows across all AGs (for cross-AG selection detection)
+    let filteredGroups = [];
+    let selectedVariants = new Set();
+    let remarksMap = {};
     let currentIndex = 0;
+    let focusedVarIdx = 0;
     let isLightboxOpen = false;
 
     const BLANK_LBL = '(Blank)';
 
-    // Categorical Filters (AG + MS/Status + Decoded SKU attributes + Extra Working Fields)
+    // Categorical Filters matching the cleaned data.xlsx
     const filterConfig = [
       { key: 'AG', label: 'AG' },
-      { key: 'SKU_TYPE', label: 'SKU TYPE' },
+      { key: 'Category', label: 'Category' },
+      { key: 'Cluster', label: 'Cluster' },
       { key: 'MS_STATUS', label: 'MS STATUS' },
-      { key: 'MS_Check', label: 'MS Check' },
-      { key: 'Karat', label: 'Karat (1-2)' },
-      { key: 'Size', label: 'Size (10th)' },
-      { key: 'Finding', label: 'Finding (11th)' },
-      { key: 'Prolif', label: 'Prolif (Last 2)' },
-      { key: 'Exclusion', label: 'Exclusion / Blocklist' },
-      { key: 'HBT_RANK', label: 'HBT Rank' },
+      { key: 'Karat', label: 'Karat' },
+      { key: 'Size', label: 'Size' },
+      { key: 'Finding', label: 'Finding' },
+      { key: 'Prolif', label: 'Prolif' },
       { key: 'Complexity', label: 'Complexity' },
       { key: 'Attribute', label: 'Attribute' }
     ];
@@ -486,7 +521,7 @@
     const filters = {};
     filterConfig.forEach(f => { filters[f.key] = { sel: new Set(), label: f.label }; });
 
-    // Numerical Filters (Weight, Value, and all 5 Sales columns)
+    // Numerical Filters
     const numFilterConfig = [
       { id: 'wt', prop: 'Weight', blankProp: 'wtBlank', label: 'Weight (WT)', step: '0.01', ph1: 'g', ph2: 'Max g' },
       { id: 'val', prop: 'Value', blankProp: 'valBlank', label: 'Value (VAL ₹)', step: '1', ph1: '₹', ph2: 'Max ₹' },
@@ -496,13 +531,6 @@
       { id: 'uni', prop: 'UnifiedSales', blankProp: 'uniBlank', label: 'Unified Region Sales', step: '1', ph1: 'Qty', ph2: 'Max' },
       { id: 'nat', prop: 'NationalSales', blankProp: 'natBlank', label: 'National Sales', step: '1', ph1: 'Qty', ph2: 'Max' }
     ];
-
-    const KARAT_MAP = {
-      '50': '50 (18K)',
-      '51': '51 (22K)',
-      '55': '55 (14K)',
-      '74': '74 (PT)'
-    };
 
     const TANISHQ_CDN = "https://www.tanishq.co.in/on/demandware.static/-/Sites-Tanishq-product-catalog/default/images/hi-res/";
     const designImgCache = {};
@@ -528,9 +556,14 @@
       return String(v).trim();
     }
 
-    /* ================= DRAG & DROP + UPLOAD ================= */
+    /* ================= AUTO-FETCH + MANUAL UPLOAD ================= */
     window.onload = () => {
       buildDrawer();
+      setupDropZone();
+      autoFetchDataFile();
+    };
+
+    function setupDropZone() {
       const dz = document.getElementById('dropZone');
       ['dragenter', 'dragover'].forEach(evt => {
         dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); });
@@ -542,7 +575,28 @@
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file) processExcelFile(file);
       });
-    };
+    }
+
+    async function autoFetchDataFile() {
+      const status = document.getElementById('uploadStatus');
+      const statusText = document.getElementById('uploadStatusText');
+      const fallback = document.getElementById('uploadFallbackBox');
+      status.style.display = 'flex';
+      fallback.style.display = 'none';
+      statusText.innerText = 'Fetching data.xlsx...';
+
+      try {
+        const resp = await fetch(DATA_FILE_URL, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const ab = await resp.arrayBuffer();
+        await parseArrayBuffer(ab, 'data.xlsx');
+      } catch (err) {
+        status.style.display = 'none';
+        fallback.style.display = 'block';
+        document.getElementById('overlayTitle').innerText = 'Upload Working File';
+        document.getElementById('overlaySub').innerHTML = 'Could not auto-fetch <b>data.xlsx</b> (normal if opened directly via <code>file://</code>). Drop your Excel file here or browse.';
+      }
+    }
 
     function handleFileSelect(e) {
       const file = e.target.files && e.target.files[0];
@@ -554,144 +608,135 @@
       const overlay = document.getElementById('uploadOverlay');
       const status = document.getElementById('uploadStatus');
       const statusText = document.getElementById('uploadStatusText');
+      const fallback = document.getElementById('uploadFallbackBox');
       overlay.classList.remove('hidden');
+      fallback.style.display = 'none';
       status.style.display = 'flex';
       statusText.innerText = `Reading "${file.name}"...`;
 
-      // Defer slightly so the spinner paints before SheetJS blocks the main thread
       setTimeout(async () => {
         try {
           const ab = await file.arrayBuffer();
-          statusText.innerText = 'Parsing spreadsheet rows...';
-          await new Promise(r => setTimeout(r, 30));
-
-          const wb = XLSX.read(ab, { type: 'array' });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          // Array-of-arrays mode is ~4x faster and uses far less memory on 177k+ rows
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-          if (!rows || rows.length < 2) throw new Error('The uploaded sheet appears to be empty.');
-
-          rawHeaders = rows[0].map(h => cleanStr(h));
-          const colIdx = {};
-          rawHeaders.forEach((h, i) => {
-            const key = h.toLowerCase();
-            if (colIdx[key] === undefined) colIdx[key] = i;
-          });
-
-          const getIdx = (...names) => {
-            for (const n of names) {
-              const i = colIdx[n.toLowerCase()];
-              if (i !== undefined) return i;
-            }
-            return -1;
-          };
-
-          const iSKU = getIdx('sku', 'variant code', 'variant');
-          const iDesign = getIdx('design');
-          const iAG = getIdx('ag');
-          const iWT = getIdx('wt', 'weight');
-          const iVAL = getIdx('val', 'value');
-          const iSkuType = getIdx('sku type');
-          const iMsStatus = getIdx('ms status');
-          const iMsCheck = getIdx('ms check');
-          const iExcl = getIdx('exclusion/blocklist', 'exclusion');
-          const iBtq = getIdx('btq sales');
-          const iCls = getIdx('cluster sales');
-          const iReg = getIdx('region sales');
-          const iUni = getIdx('unified region sales');
-          const iNat = getIdx('national sales');
-          const iHbt = getIdx('hbt_rank', 'hbt rank');
-          const iComp = getIdx('complexity');
-          const iAttr = getIdx('attribute');
-          const iBuf = getIdx('buffer size/npi qty');
-          const iCcd = getIdx('code_creation_date');
-          const iLoc = getIdx('stock location');
-          const iDate = getIdx('date');
-
-          if (iSKU === -1) throw new Error('Could not find an "SKU" column in the uploaded file.');
-
-          statusText.innerText = `Indexing ${rows.length - 1} SKUs...`;
-          await new Promise(r => setTimeout(r, 20));
-
-          const parsed = [];
-          for (let r = 1; r < rows.length; r++) {
-            const row = rows[r];
-            const sku = cleanStr(row[iSKU]);
-            if (!sku) continue;
-
-            const design = (iDesign !== -1 && cleanStr(row[iDesign])) || (sku.length >= 9 ? sku.slice(2, 9) : sku);
-
-            // Auto-decode from 14-digit SKU: 1-2 Karat, 10th Size, 11th Finding, Last 2 Prolif
-            const kCode = sku.length >= 2 ? sku.slice(0, 2).toUpperCase() : '';
-            const karat = KARAT_MAP[kCode] || kCode;
-            const size = sku.length >= 10 ? sku.charAt(9).toUpperCase() : '';
-            const finding = sku.length >= 11 ? sku.charAt(10).toUpperCase() : '';
-            const prolif = sku.length >= 2 ? sku.slice(-2).toUpperCase() : '';
-
-            const wt = iWT !== -1 ? parseNum(row[iWT]) : { val: 0, isBlank: true };
-            const val = iVAL !== -1 ? parseNum(row[iVAL]) : { val: 0, isBlank: true };
-            const btq = iBtq !== -1 ? parseNum(row[iBtq]) : { val: 0, isBlank: true };
-            const cls = iCls !== -1 ? parseNum(row[iCls]) : { val: 0, isBlank: true };
-            const reg = iReg !== -1 ? parseNum(row[iReg]) : { val: 0, isBlank: true };
-            const uni = iUni !== -1 ? parseNum(row[iUni]) : { val: 0, isBlank: true };
-            const nat = iNat !== -1 ? parseNum(row[iNat]) : { val: 0, isBlank: true };
-
-            parsed.push({
-              Variant: sku,
-              Design: design,
-              AG: iAG !== -1 ? cleanStr(row[iAG]) : '',
-              Karat: karat,
-              Size: size,
-              Finding: finding,
-              Prolif: prolif,
-              SKU_TYPE: iSkuType !== -1 ? cleanStr(row[iSkuType]) : '',
-              MS_STATUS: iMsStatus !== -1 ? cleanStr(row[iMsStatus]) : '',
-              MS_Check: iMsCheck !== -1 ? cleanStr(row[iMsCheck]) : '',
-              Exclusion: iExcl !== -1 ? cleanStr(row[iExcl]) : '',
-              HBT_RANK: iHbt !== -1 ? cleanStr(row[iHbt]) : '',
-              Complexity: iComp !== -1 ? cleanStr(row[iComp]) : '',
-              Attribute: iAttr !== -1 ? cleanStr(row[iAttr]) : '',
-              BufferQty: iBuf !== -1 ? cleanStr(row[iBuf]) : '',
-              CodeDate: iCcd !== -1 ? cleanStr(row[iCcd]) : '',
-              StockLoc: iLoc !== -1 ? cleanStr(row[iLoc]) : '',
-              ReportDate: iDate !== -1 ? formatExcelDate(row[iDate]) : '',
-              Weight: wt.val, wtBlank: wt.isBlank,
-              Value: val.val, valBlank: val.isBlank,
-              BTQSales: btq.val, btqBlank: btq.isBlank,
-              ClusterSales: cls.val, clsBlank: cls.isBlank,
-              RegionSales: reg.val, regBlank: reg.isBlank,
-              UnifiedSales: uni.val, uniBlank: uni.isBlank,
-              NationalSales: nat.val, natBlank: nat.isBlank,
-              rawRow: row
-            });
-          }
-
-          rawData = parsed;
-          selectedVariants.clear();
-          remarksMap = {};
-          resetFilters(true);
-
-          const pill = document.getElementById('fileNamePill');
-          pill.innerText = `${file.name} (${rawData.length.toLocaleString('en-IN')} SKUs)`;
-          pill.style.display = 'inline-block';
-
-          applyFilters();
-          overlay.classList.add('hidden');
-          status.style.display = 'none';
+          await parseArrayBuffer(ab, file.name);
         } catch (err) {
           status.style.display = 'none';
+          fallback.style.display = 'block';
           alert('Failed to load file: ' + (err.message || err));
         }
-      }, 40);
+      }, 30);
     }
 
-    function formatExcelDate(v) {
-      if (v === null || v === undefined || v === '') return '';
-      if (typeof v === 'number' && v > 20000 && v < 80000) {
-        const d = new Date(Math.round((v - 25569) * 86400 * 1000));
-        return d.toISOString().slice(0, 10);
+    async function parseArrayBuffer(ab, fileName) {
+      const status = document.getElementById('uploadStatus');
+      const statusText = document.getElementById('uploadStatusText');
+      statusText.innerText = 'Parsing spreadsheet rows...';
+      await new Promise(r => setTimeout(r, 25));
+
+      const wb = XLSX.read(ab, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+      if (!rows || rows.length < 2) throw new Error('The sheet appears to be empty.');
+
+      rawHeaders = rows[0].map(h => cleanStr(h));
+      const colIdx = {};
+      rawHeaders.forEach((h, i) => {
+        const key = h.toLowerCase();
+        if (colIdx[key] === undefined) colIdx[key] = i;
+      });
+
+      const getIdx = (...names) => {
+        for (const n of names) {
+          const i = colIdx[n.toLowerCase()];
+          if (i !== undefined) return i;
+        }
+        return -1;
+      };
+
+      const iVar = getIdx('variant', 'variant code', 'variant cod', 'sku');
+      const iDesign = getIdx('design');
+      const iKarat = getIdx('karat');
+      const iSize = getIdx('size');
+      const iFind = getIdx('finding');
+      const iCat = getIdx('category');
+      const iCluster = getIdx('cluster', 'group');
+      const iProlif = getIdx('prolif');
+      const iAG = getIdx('ag');
+      const iWT = getIdx('wt', 'weight');
+      const iVAL = getIdx('val', 'value');
+      const iMsStatus = getIdx('ms status');
+      const iBtq = getIdx('btq sales');
+      const iCls = getIdx('cluster sales');
+      const iReg = getIdx('region sales');
+      const iUni = getIdx('unified region sales');
+      const iNat = getIdx('national sales');
+      const iComp = getIdx('complexity');
+      const iAttr = getIdx('attribute');
+
+      if (iVar === -1) throw new Error('Could not find a "Variant" column in the Excel file.');
+
+      statusText.innerText = `Indexing ${(rows.length - 1).toLocaleString('en-IN')} variants...`;
+      await new Promise(r => setTimeout(r, 20));
+
+      const parsed = [];
+      const dMap = new Map();
+
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const variant = cleanStr(row[iVar]);
+        if (!variant) continue;
+
+        const design = (iDesign !== -1 && cleanStr(row[iDesign])) || (variant.length >= 9 ? variant.slice(2, 9) : variant);
+
+        const wt = iWT !== -1 ? parseNum(row[iWT]) : { val: 0, isBlank: true };
+        const val = iVAL !== -1 ? parseNum(row[iVAL]) : { val: 0, isBlank: true };
+        const btq = iBtq !== -1 ? parseNum(row[iBtq]) : { val: 0, isBlank: true };
+        const cls = iCls !== -1 ? parseNum(row[iCls]) : { val: 0, isBlank: true };
+        const reg = iReg !== -1 ? parseNum(row[iReg]) : { val: 0, isBlank: true };
+        const uni = iUni !== -1 ? parseNum(row[iUni]) : { val: 0, isBlank: true };
+        const nat = iNat !== -1 ? parseNum(row[iNat]) : { val: 0, isBlank: true };
+
+        const obj = {
+          Variant: variant,
+          Design: design,
+          Karat: iKarat !== -1 ? cleanStr(row[iKarat]) : '',
+          Size: iSize !== -1 ? cleanStr(row[iSize]) : '',
+          Finding: iFind !== -1 ? cleanStr(row[iFind]) : '',
+          Category: iCat !== -1 ? cleanStr(row[iCat]) : '',
+          Cluster: iCluster !== -1 ? cleanStr(row[iCluster]) : '',
+          Prolif: iProlif !== -1 ? cleanStr(row[iProlif]) : '',
+          AG: iAG !== -1 ? cleanStr(row[iAG]) : '',
+          MS_STATUS: iMsStatus !== -1 ? cleanStr(row[iMsStatus]) : '',
+          Complexity: iComp !== -1 ? cleanStr(row[iComp]) : '',
+          Attribute: iAttr !== -1 ? cleanStr(row[iAttr]) : '',
+          Weight: wt.val, wtBlank: wt.isBlank,
+          Value: val.val, valBlank: val.isBlank,
+          BTQSales: btq.val, btqBlank: btq.isBlank,
+          ClusterSales: cls.val, clsBlank: cls.isBlank,
+          RegionSales: reg.val, regBlank: reg.isBlank,
+          UnifiedSales: uni.val, uniBlank: uni.isBlank,
+          NationalSales: nat.val, natBlank: nat.isBlank,
+          rawRow: row
+        };
+
+        parsed.push(obj);
+        let dList = dMap.get(design);
+        if (!dList) { dList = []; dMap.set(design, dList); }
+        dList.push(obj);
       }
-      return String(v).trim();
+
+      rawData = parsed;
+      designAllRowsMap = dMap;
+      selectedVariants.clear();
+      remarksMap = {};
+      resetFilters(true);
+
+      const pill = document.getElementById('fileNamePill');
+      pill.innerText = `${fileName} (${rawData.length.toLocaleString('en-IN')} variants)`;
+      pill.style.display = 'inline-block';
+
+      applyFilters();
+      document.getElementById('uploadOverlay').classList.add('hidden');
+      status.style.display = 'none';
     }
 
     /* ================= FILTER DRAWER ================= */
@@ -716,7 +761,7 @@
 
     function buildDrawer() {
       const b = document.getElementById('drawerBody');
-      
+
       const numRowsHtml = numFilterConfig.map(n => `
         <div class="num-row">
           <div class="num-lbl">${n.label}</div>
@@ -747,7 +792,7 @@
               <span class="fg-chevron">▾</span>
             </div>
           </div>
-          <div class="fg-body" id="body-Num" style="padding:10px 12px;">
+          <div class="fg-body" id="body-Num" style="padding:9px 10px;">
             ${numRowsHtml}
           </div>
         </div>
@@ -799,7 +844,6 @@
       if (op === 'notblank') return !isBlank;
       if (v1Str === '' || isNaN(v1Str)) return true;
       const v1 = parseFloat(v1Str);
-      // Treat blank as 0 for numeric comparisons so <= 0 or = 0 includes blanks, while > 0 excludes them
       const n = isBlank ? 0 : val;
       if (op === 'eq') return n === v1;
       if (op === 'gt') return n > v1;
@@ -815,7 +859,7 @@
     }
 
     let fTimer;
-    function debounceFilter() { clearTimeout(fTimer); fTimer = setTimeout(applyFilters, 200); }
+    function debounceFilter() { clearTimeout(fTimer); fTimer = setTimeout(applyFilters, 180); }
 
     function applyFilters() {
       if (rawData.length === 0) return;
@@ -823,13 +867,11 @@
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
       const sortMode = document.getElementById('sortSelect').value;
 
-      // Capture active categorical filters once
       const activeCatKeys = [];
       for (const f of filterConfig) {
         if (filters[f.key].sel.size > 0) activeCatKeys.push(f.key);
       }
 
-      // Capture active numerical filters once
       const activeNumRules = [];
       for (const n of numFilterConfig) {
         const op = document.getElementById(`op-${n.id}`).value;
@@ -849,7 +891,7 @@
         const r = rawData[i];
 
         if (q) {
-          const hay = (r.Variant + ' ' + r.Design + ' ' + r.AG + ' ' + r.SKU_TYPE + ' ' + r.MS_STATUS + ' ' + r.MS_Check).toLowerCase();
+          const hay = (r.Variant + ' ' + r.Design + ' ' + r.AG + ' ' + r.Category + ' ' + r.Cluster + ' ' + r.MS_STATUS + ' ' + r.Complexity).toLowerCase();
           if (!hay.includes(q)) continue;
         }
 
@@ -901,8 +943,9 @@
 
       updateDrawerLists(validRows, activeNumRules.length);
       document.getElementById('active-filter-count').innerText = activeCatKeys.length + activeNumRules.length;
-      
+
       currentIndex = 0;
+      focusedVarIdx = 0;
       updateUI();
     }
 
@@ -929,7 +972,6 @@
         const searchInput = document.getElementById(`search-${k}`);
         const search = searchInput ? searchInput.value.toLowerCase() : '';
 
-        // Put (Blank) first for quick active/inactive filtering, then alphabetical
         const sortedKeys = Object.keys(counts).sort((a, b) => {
           if (a === BLANK_LBL) return -1;
           if (b === BLANK_LBL) return 1;
@@ -972,9 +1014,9 @@
       filters[k].sel.clear();
       applyFilters();
     }
-    
-    function resetFilters(skipApply) { 
-      document.getElementById('searchBox').value = ''; 
+
+    function resetFilters(skipApply) {
+      document.getElementById('searchBox').value = '';
       document.getElementById('sortSelect').value = 'default';
       for (const f of filterConfig) {
         filters[f.key].sel.clear();
@@ -990,7 +1032,49 @@
         document.getElementById(`v1-${n.id}`).style.display = 'none';
         document.getElementById(`v2-${n.id}`).style.display = 'none';
       }
-      if (!skipApply) applyFilters(); 
+      if (!skipApply) applyFilters();
+    }
+
+    /* ================= CROSS-AG SELECTION CHECK ================= */
+    function getOtherAgSelections(group) {
+      const allRows = designAllRowsMap.get(group.design) || [];
+      if (allRows.length <= group.rows.length) return [];
+      const visibleVars = new Set(group.rows.map(r => r.Variant));
+      return allRows.filter(r => !visibleVars.has(r.Variant) && selectedVariants.has(r.Variant));
+    }
+
+    function openOtherAgModal() {
+      if (!filteredGroups.length) return;
+      const g = filteredGroups[currentIndex];
+      const others = getOtherAgSelections(g);
+      if (!others.length) return;
+
+      const byAg = new Map();
+      others.forEach(r => {
+        const ag = r.AG || '(Blank AG)';
+        if (!byAg.has(ag)) byAg.set(ag, []);
+        byAg.get(ag).push(r);
+      });
+
+      document.getElementById('otherAgSummary').innerText = `Design ${g.design} already has ${others.length} variant${others.length === 1 ? '' : 's'} selected in ${byAg.size} other AG${byAg.size === 1 ? '' : 's'}.`;
+
+      let html = '';
+      byAg.forEach((rows, ag) => {
+        const varsHtml = rows.map(r => `${escapeHtml(r.Variant)} (${r.Weight.toFixed(3)}g${r.Size ? ', Sz ' + escapeHtml(r.Size) : ''})`).join('<br>');
+        html += `
+          <div class="other-ag-item">
+            <div class="other-ag-title">${escapeHtml(ag)}</div>
+            <div class="other-ag-vars">${varsHtml}</div>
+          </div>
+        `;
+      });
+
+      document.getElementById('otherAgModalBody').innerHTML = html;
+      document.getElementById('otherAgModal').classList.add('active');
+    }
+
+    function closeOtherAgModal(e) {
+      if (e.target.id === 'otherAgModal') document.getElementById('otherAgModal').classList.remove('active');
     }
 
     /* ================= RENDER MAIN VIEW ================= */
@@ -1001,11 +1085,11 @@
       return { text: maxV.toLocaleString('en-IN'), isZero: maxV <= 0 };
     }
 
-    function setSalesBox(boxId, valId, metric) {
+    function setSalesCell(boxId, valId, metric) {
       const box = document.getElementById(boxId);
       const el = document.getElementById(valId);
       el.innerText = metric.text;
-      el.classList.toggle('zero', metric.isZero);
+      el.classList.toggle('val-zero', metric.isZero);
       box.classList.toggle('has-sales', !metric.isZero);
     }
 
@@ -1020,96 +1104,112 @@
       if (filteredGroups.length === 0) return handleEmptyState();
 
       document.getElementById('stat-idx').innerText = (currentIndex + 1).toLocaleString('en-IN');
-      
+
       const g = filteredGroups[currentIndex];
-      const f = g.rows[0]; 
-      
+      if (focusedVarIdx >= g.rows.length) focusedVarIdx = 0;
+
       const minWt = g.minWt.toFixed(3);
       const maxWt = g.maxWt.toFixed(3);
-      const wtStr = minWt === maxWt ? `WT: ${minWt}g` : `WT: ${minWt} - ${maxWt}g`;
+      const wtStr = minWt === maxWt ? `WT: ${minWt}g` : `WT: ${minWt}–${maxWt}g`;
 
-      const uniqueVals = (prop) => Array.from(new Set(g.rows.map(r => r[prop]).filter(Boolean)));
+      const uniq = (prop) => Array.from(new Set(g.rows.map(r => r[prop]).filter(Boolean)));
 
-      const skuTypes = uniqueVals('SKU_TYPE');
-      const msStatuses = uniqueVals('MS_STATUS');
-      const msChecks = uniqueVals('MS_Check');
-      const karats = uniqueVals('Karat');
-      const findings = uniqueVals('Finding');
-      const prolifs = uniqueVals('Prolif');
-      const complexities = uniqueVals('Complexity');
-      const ags = uniqueVals('AG');
+      const ags = uniq('AG');
+      const cats = uniq('Category');
+      const clusters = uniq('Cluster');
+      const karats = uniq('Karat');
+      const findings = uniq('Finding');
+      const prolifs = uniq('Prolif');
+      const complexities = uniq('Complexity');
+      const attrs = uniq('Attribute');
+      const msStatuses = uniq('MS_STATUS');
 
       document.getElementById('dispDesign').innerText = g.design;
       document.getElementById('dispWtRange').innerText = wtStr;
-      document.getElementById('dispMeta').innerText = `${g.rows.length} variant${g.rows.length === 1 ? '' : 's'} • Loc: ${f.StockLoc || '-'}${f.CodeDate ? ' • Created: ' + f.CodeDate : ''}`;
 
       document.getElementById('spAg').innerText = ags.join(' | ') || '-';
-      document.getElementById('spSkuType').innerText = skuTypes.join(', ') || '-';
-      document.getElementById('spMsStatus').innerText = msStatuses.join(', ') || '-';
-      document.getElementById('spMsCheck').innerText = msChecks.join(', ') || '-';
+      document.getElementById('spCategory').innerText = cats.join(', ') || '-';
+      document.getElementById('spCluster').innerText = clusters.join(', ') || '-';
+
       document.getElementById('spKarat').innerText = karats.join(', ') || '-';
-      document.getElementById('spFindProlif').innerText = `${findings.join(',') || '-'} / ${prolifs.join(',') || '-'}`;
+      document.getElementById('spFinding').innerText = findings.join(', ') || '-';
+      document.getElementById('spProlif').innerText = prolifs.join(', ') || '-';
       document.getElementById('spComplexity').innerText = complexities.join(', ') || '-';
+      document.getElementById('spComplexity').title = complexities.join(', ');
+      document.getElementById('spAttr').innerText = attrs.join(', ') || '-';
+      document.getElementById('spMsStatus').innerText = msStatuses.join(', ') || '-';
       document.getElementById('dispRemark').value = remarksMap[g.design] || '';
 
-      // Top-right status badges so active/MS/NOOS/BS designs jump out immediately
-      const tagHtml = [
-        ...skuTypes.map(t => `<span class="status-tag tag-type">${escapeHtml(t)}</span>`),
-        ...msStatuses.map(t => `<span class="status-tag tag-ms">${escapeHtml(t)}</span>`),
-        ...msChecks.map(t => `<span class="status-tag">${escapeHtml(t)}</span>`)
-      ].join('');
-      document.getElementById('dispStatusTags').innerHTML = tagHtml;
+      document.getElementById('dispMsBadges').innerHTML = msStatuses
+        .map(t => `<span class="pill-badge pill-ms">${escapeHtml(t)}</span>`).join('');
 
-      // 5 Sales Boxes
+      // Cross-AG Selection Indicator
+      const otherSel = getOtherAgSelections(g);
+      const otherBadge = document.getElementById('dispOtherAgBadge');
+      if (otherSel.length > 0) {
+        otherBadge.innerText = `⚠ Other AG (${otherSel.length})`;
+        otherBadge.style.display = 'inline-block';
+      } else {
+        otherBadge.style.display = 'none';
+      }
+
+      // 5 Sales Cells
       const mBtq = formatSalesMetric(g.rows, 'BTQSales', 'btqBlank');
       const mCls = formatSalesMetric(g.rows, 'ClusterSales', 'clsBlank');
       const mReg = formatSalesMetric(g.rows, 'RegionSales', 'regBlank');
       const mUni = formatSalesMetric(g.rows, 'UnifiedSales', 'uniBlank');
       const mNat = formatSalesMetric(g.rows, 'NationalSales', 'natBlank');
 
-      setSalesBox('boxBtq', 'spBtq', mBtq);
-      setSalesBox('boxCluster', 'spClusterSales', mCls);
-      setSalesBox('boxRegion', 'spRegion', mReg);
-      setSalesBox('boxUnified', 'spUnified', mUni);
-      setSalesBox('boxNational', 'spNational', mNat);
+      setSalesCell('boxBtq', 'spBtq', mBtq);
+      setSalesCell('boxCluster', 'spClusterSales', mCls);
+      setSalesCell('boxRegion', 'spRegion', mReg);
+      setSalesCell('boxUnified', 'spUnified', mUni);
+      setSalesCell('boxNational', 'spNational', mNat);
 
-      // Variants tray with individual selection checkboxes
+      // Variants Tray
       document.getElementById('trayCount').innerText = g.rows.length;
-      document.getElementById('trayBody').innerHTML = g.rows.map(r => {
+      document.getElementById('trayBody').innerHTML = g.rows.map((r, idx) => {
         const isChk = selectedVariants.has(r.Variant);
+        const isFoc = idx === focusedVarIdx;
         const safeVar = r.Variant.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const typeMs = [r.SKU_TYPE, r.MS_STATUS].filter(Boolean).join(' / ');
-        const pillCls = r.MS_STATUS ? 'mini-pill ms-active' : 'mini-pill';
+        const keyHint = idx < 9 ? `<span class="key-badge">${idx + 1}</span>` : `<span class="key-badge" style="opacity:0.35;">·</span>`;
+        const rowCls = [isChk ? 'row-selected' : '', isFoc ? 'row-focused' : ''].filter(Boolean).join(' ');
         return `
-          <tr class="${isChk ? 'row-selected' : ''}" onclick="toggleVariant('${safeVar}')">
+          <tr class="${rowCls}" onclick="focusAndToggleVariant(${idx}, '${safeVar}')">
             <td style="text-align:center;" onclick="event.stopPropagation()">
-              <input type="checkbox" class="var-chk" ${isChk ? 'checked' : ''} onchange="toggleVariant('${safeVar}', this.checked)">
+              ${keyHint}<input type="checkbox" class="var-chk" ${isChk ? 'checked' : ''} onchange="focusAndToggleVariant(${idx}, '${safeVar}', this.checked)">
             </td>
             <td style="font-family:monospace; color:var(--accent); font-weight:700;">${escapeHtml(r.Variant)}</td>
             <td>${escapeHtml(r.Size || '-')}</td>
             <td>${escapeHtml(r.Finding || '-')}</td>
             <td>${escapeHtml(r.Prolif || '-')}</td>
-            <td><b>${r.Weight.toFixed(3)}</b></td>
-            <td>${r.Value > 0 ? '₹' + Math.round(r.Value).toLocaleString('en-IN') : '-'}</td>
-            <td>${typeMs ? `<span class="${pillCls}">${escapeHtml(typeMs)}</span>` : '<span style="color:#b8b2a6;">-</span>'}</td>
+            <td style="text-align:right;"><b>${r.Weight.toFixed(3)}</b></td>
+            <td style="text-align:right;">${r.Value > 0 ? '₹' + Math.round(r.Value).toLocaleString('en-IN') : '-'}</td>
+            <td>${r.MS_STATUS ? `<span class="mini-ms">${escapeHtml(r.MS_STATUS)}</span>` : '<span style="color:#CBD5E1;">-</span>'}</td>
           </tr>
         `;
       }).join('');
 
-      // Clean 3-rule image loader: 14-digit -> 13-digit (10th char removed) -> Jewbridge fallback
       loadDesignImage('mainImg', 'mainLoader', 'mainFallback', g);
 
       if (isLightboxOpen) {
         document.getElementById('lbDesignCode').innerText = g.design;
-        document.getElementById('lbAgTag').innerText = (f.AG || '-').slice(0, 48);
+        document.getElementById('lbAgTag').innerText = (ags[0] || '-').slice(0, 50);
         document.getElementById('lbWtTag').innerText = wtStr;
         document.getElementById('lbSalesTag').innerText = `BTQ: ${mBtq.text} | Reg: ${mReg.text} | Nat: ${mNat.text}`;
-        document.getElementById('lbIndexTag').innerText = `${currentIndex + 1} of ${filteredGroups.length}`;
+        document.getElementById('lbIndexTag').innerText = `${currentIndex + 1} / ${filteredGroups.length}`;
+        const lbOther = document.getElementById('lbOtherAgTag');
+        if (otherSel.length > 0) {
+          lbOther.innerText = `⚠ Picked in Other AG (${otherSel.length})`;
+          lbOther.style.display = 'inline-block';
+        } else {
+          lbOther.style.display = 'none';
+        }
         loadDesignImage('lbImg', 'lbLoader', 'lbFallback', g);
       }
 
       updateSelBtn();
-      
+
       const disablePrev = currentIndex === 0;
       const disableNext = currentIndex === filteredGroups.length - 1;
       document.getElementById('btnPrev').disabled = disablePrev;
@@ -1120,7 +1220,8 @@
 
     function handleEmptyState() {
       document.getElementById('dispDesign').innerText = "No Results";
-      document.getElementById('dispStatusTags').innerHTML = "";
+      document.getElementById('dispMsBadges').innerHTML = "";
+      document.getElementById('dispOtherAgBadge').style.display = "none";
       document.getElementById('dispSelBadge').style.display = "none";
       document.getElementById('mainImg').style.opacity = '0';
       document.getElementById('mainLoader').style.display = 'none';
@@ -1128,15 +1229,11 @@
       document.getElementById('trayCount').innerText = "0";
       document.getElementById('traySelHint').innerText = "";
       document.getElementById('dispWtRange').innerText = "WT: -";
-      document.getElementById('dispMeta').innerText = "Adjust filters to view designs";
+      document.getElementById('spAg').innerText = "Adjust filters to view designs";
       document.getElementById('stat-idx').innerText = "0";
     }
 
-    /* ================= CLEAN 3-RULE IMAGE LOADER =================
-       1. 14-digit exact SKU URL
-       2. 13-digit URL (10th character / size letter removed)
-       3. Immediate fallback to Jewbridge catalog image (.jpg -> .JPG)
-    ============================================================== */
+    /* ================= 3-RULE IMAGE LOADER ================= */
     function buildImageQueue(group) {
       const design = group.design;
       const vc = group.rows[0].Variant;
@@ -1195,44 +1292,27 @@
         document.getElementById(loaderId).style.display = 'none';
         img.style.display = 'none';
         if (fallbackId && document.getElementById(fallbackId)) {
-          document.getElementById(fallbackId).style.display = fallbackId === 'lbFallback' ? 'flex' : 'block';
+          document.getElementById(fallbackId).style.display = 'flex';
         }
       }
     }
 
-    /* ================= INFO POPUP (EXTRA COLUMNS) ================= */
-    function openInfoModal() {
-      if (!filteredGroups.length) return;
-      const g = filteredGroups[currentIndex];
-      const uniq = (prop) => Array.from(new Set(g.rows.map(r => r[prop]).filter(Boolean))).join(' | ') || '-';
-
-      const fields = [
-        { label: 'Exclusion / Blocklist', value: uniq('Exclusion') },
-        { label: 'HBT Rank', value: uniq('HBT_RANK') },
-        { label: 'Attribute', value: uniq('Attribute') },
-        { label: 'Buffer Size / NPI Qty', value: uniq('BufferQty') },
-        { label: 'Code Creation Date', value: uniq('CodeDate') },
-        { label: 'Stock Location / Report Date', value: `${uniq('StockLoc')} • ${uniq('ReportDate')}` }
-      ];
-
-      document.getElementById('infoModalBody').innerHTML = fields.map(item => `
-        <div class="info-row">
-          <div class="info-row-lbl">${escapeHtml(item.label)}</div>
-          <div class="info-row-val">${escapeHtml(item.value)}</div>
-        </div>
-      `).join('');
-
-      document.getElementById('infoModal').classList.add('active');
-    }
-
-    function closeInfoModal(e) {
-      if (e.target.id === 'infoModal') document.getElementById('infoModal').classList.remove('active');
-    }
-
-    /* ================= SELECTION (BULK + WHOLE DESIGN + INDIVIDUAL VARIANTS) ================= */
+    /* ================= SELECTION & KEYBOARD FOCUS ================= */
     function nav(dir) {
       const n = currentIndex + dir;
-      if (n >= 0 && n < filteredGroups.length) { currentIndex = n; updateUI(); }
+      if (n >= 0 && n < filteredGroups.length) {
+        currentIndex = n;
+        focusedVarIdx = 0;
+        updateUI();
+      }
+    }
+
+    function moveVariantFocus(dir) {
+      if (!filteredGroups.length) return;
+      const len = filteredGroups[currentIndex].rows.length;
+      if (len === 0) return;
+      focusedVarIdx = Math.max(0, Math.min(len - 1, focusedVarIdx + dir));
+      syncTrayRows(true);
     }
 
     function saveRemark(val) {
@@ -1243,11 +1323,9 @@
       if (!filteredGroups.length) return;
       for (let i = 0; i < filteredGroups.length; i++) {
         const rows = filteredGroups[i].rows;
-        for (let j = 0; j < rows.length; j++) {
-          selectedVariants.add(rows[j].Variant);
-        }
+        for (let j = 0; j < rows.length; j++) selectedVariants.add(rows[j].Variant);
       }
-      syncTrayCheckboxes();
+      syncTrayRows(false);
       updateSelBtn();
       updateCart();
     }
@@ -1256,16 +1334,15 @@
       if (selectedVariants.size === 0) return;
       if (!confirm(`Clear all ${selectedVariants.size} selected variants?`)) return;
       selectedVariants.clear();
-      syncTrayCheckboxes();
-      updateSelBtn();
-      updateCart();
+      updateUI();
     }
 
-    function toggleVariant(variantCode, forceState) {
+    function focusAndToggleVariant(idx, variantCode, forceState) {
+      focusedVarIdx = idx;
       const shouldSelect = typeof forceState === 'boolean' ? forceState : !selectedVariants.has(variantCode);
       if (shouldSelect) selectedVariants.add(variantCode);
       else selectedVariants.delete(variantCode);
-      syncTrayCheckboxes();
+      syncTrayRows(false);
       updateSelBtn();
       updateCart();
     }
@@ -1277,7 +1354,7 @@
         if (selectAll) selectedVariants.add(r.Variant);
         else selectedVariants.delete(r.Variant);
       });
-      syncTrayCheckboxes();
+      syncTrayRows(false);
       updateSelBtn();
       updateCart();
     }
@@ -1289,16 +1366,21 @@
       toggleSelectAllInDesign(!allSelected);
     }
 
-    function syncTrayCheckboxes() {
+    function syncTrayRows(scrollIntoView) {
       if (!filteredGroups.length) return;
       const g = filteredGroups[currentIndex];
       const rows = document.querySelectorAll('#trayBody tr');
       g.rows.forEach((r, idx) => {
         const isSel = selectedVariants.has(r.Variant);
+        const isFoc = idx === focusedVarIdx;
         if (rows[idx]) {
           rows[idx].classList.toggle('row-selected', isSel);
+          rows[idx].classList.toggle('row-focused', isFoc);
           const chk = rows[idx].querySelector('input[type="checkbox"]');
           if (chk) chk.checked = isSel;
+          if (scrollIntoView && isFoc) {
+            rows[idx].scrollIntoView({ block: 'nearest' });
+          }
         }
       });
     }
@@ -1329,14 +1411,14 @@
         btnL.innerText = "✖ Remove Selection";
         btnL.className = "btn-confirmed";
         badge.innerText = "✓ CONFIRMED";
-        badge.style.display = "block";
+        badge.style.display = "inline-block";
       } else if (someSelected) {
         btnM.innerText = `✔ Confirm All (${selCount}/${total})`;
         btnM.className = "btn-confirm";
         btnL.innerText = `✔ Confirm All (${selCount}/${total})`;
         btnL.className = "btn-confirm";
         badge.innerText = `✓ ${selCount}/${total} PICKED`;
-        badge.style.display = "block";
+        badge.style.display = "inline-block";
       } else {
         btnM.innerText = "✔ Confirm";
         btnM.className = "btn-confirm";
@@ -1363,9 +1445,9 @@
       document.getElementById('lightboxModal').classList.add('active');
       updateUI();
     }
-    
+
     function closeLightbox(e) {
-      if (e.target.id === 'lightboxModal' || e.target.classList.contains('lightbox-close-btn')) {
+      if (!e || e.target.id === 'lightboxModal' || e.target.classList.contains('lightbox-close-btn')) {
         isLightboxOpen = false;
         const drawerOpen = document.getElementById('filterDrawer').classList.contains('active');
         setScrollLock(drawerOpen);
@@ -1374,28 +1456,63 @@
     }
 
     let touchX = 0;
-    document.getElementById('lbBody').addEventListener('touchstart', e => touchX = e.changedTouches[0].screenX, {passive:true});
+    document.getElementById('lbBody').addEventListener('touchstart', e => touchX = e.changedTouches[0].screenX, { passive: true });
     document.getElementById('lbBody').addEventListener('touchend', e => {
       const endX = e.changedTouches[0].screenX;
       if (endX < touchX - 40) nav(1);
       if (endX > touchX + 40) nav(-1);
-    }, {passive:true});
+    }, { passive: true });
 
+    /* ================= KEYBOARD SHORTCUTS ================= */
     window.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-      if (e.key === 'ArrowRight') nav(1);
-      if (e.key === 'ArrowLeft') nav(-1);
-      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleSelect(); }
-      if (e.key === 'Escape') { 
-        isLightboxOpen = false; 
-        document.getElementById('lightboxModal').classList.remove('active');
-        document.getElementById('infoModal').classList.remove('active');
-        document.getElementById('exportModal').classList.remove('active');
-        if (document.getElementById('filterDrawer').classList.contains('active')) {
-          toggleDrawer();
-        } else {
-          setScrollLock(false);
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+        if (e.key === 'Escape') e.target.blur();
+        return;
+      }
+
+      if (e.key === 'ArrowRight') { e.preventDefault(); nav(1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); nav(-1); return; }
+
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveVariantFocus(1); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveVariantFocus(-1); return; }
+
+      if (e.key === 'Enter' || e.key === 'x' || e.key === 'X') {
+        if (filteredGroups.length && filteredGroups[currentIndex].rows[focusedVarIdx]) {
+          e.preventDefault();
+          const r = filteredGroups[currentIndex].rows[focusedVarIdx];
+          focusAndToggleVariant(focusedVarIdx, r.Variant);
         }
+        return;
+      }
+
+      // Quick pick variants 1 through 9
+      if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (filteredGroups.length && idx < filteredGroups[currentIndex].rows.length) {
+          e.preventDefault();
+          const r = filteredGroups[currentIndex].rows[idx];
+          focusAndToggleVariant(idx, r.Variant);
+        }
+        return;
+      }
+
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggleSelect(); return; }
+
+      if (e.key === 'z' || e.key === 'Z') {
+        e.preventDefault();
+        if (isLightboxOpen) closeLightbox();
+        else openLightbox();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        isLightboxOpen = false;
+        document.getElementById('lightboxModal').classList.remove('active');
+        document.getElementById('otherAgModal').classList.remove('active');
+        document.getElementById('exportModal').classList.remove('active');
+        if (document.getElementById('filterDrawer').classList.contains('active')) toggleDrawer();
+        else setScrollLock(false);
       }
     });
 
@@ -1421,17 +1538,13 @@
         for (let c = 0; c < rawHeaders.length; c++) {
           if (rawHeaders[c]) rowObj[rawHeaders[c]] = r.rawRow[c];
         }
-        rowObj['Decoded Karat'] = r.Karat;
-        rowObj['Decoded Size'] = r.Size;
-        rowObj['Decoded Finding'] = r.Finding;
-        rowObj['Decoded Prolif'] = r.Prolif;
         rowObj['Recognised Remarks'] = remarksMap[r.Design] || '';
         exportRows.push(rowObj);
       }
       const ws = XLSX.utils.json_to_sheet(exportRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Selected");
-      XLSX.writeFile(wb, `Working_Selection_${new Date().toISOString().slice(0,10)}.xlsx`);
+      XLSX.writeFile(wb, `Working_Selection_${new Date().toISOString().slice(0, 10)}.xlsx`);
       document.getElementById('exportModal').classList.remove('active');
     }
 
@@ -1443,7 +1556,7 @@
 
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF('p', 'mm', 'a4');
-      
+
       const cols = 2, itemsPerPage = 4;
       const cardW = 91, cardH = 128;
       const startX = 10, startY = 14, gapX = 8, gapY = 10;
@@ -1458,10 +1571,10 @@
         }
       }
       const selectedGroups = Array.from(selGroupMap.values());
-      
+
       for (let i = 0; i < selectedGroups.length; i++) {
         if (i > 0 && i % itemsPerPage === 0) pdf.addPage();
-        
+
         const group = selectedGroups[i];
         const d = group.design;
         const first = group.rows[0];
@@ -1477,11 +1590,11 @@
         try {
           const b64 = await fetchImg64(`${url}.jpg`);
           pdf.addImage(b64, 'JPEG', x + imgOffsetX, y + 4, imgS, imgS);
-        } catch(e1) {
+        } catch (e1) {
           try {
             const b64_2 = await fetchImg64(`${url}.JPG`);
             pdf.addImage(b64_2, 'JPEG', x + imgOffsetX, y + 4, imgS, imgS);
-          } catch(e2) {
+          } catch (e2) {
             pdf.setFillColor(248, 250, 252); pdf.rect(x + imgOffsetX, y + 4, imgS, imgS, 'F');
             pdf.setFontSize(8); pdf.setTextColor(148, 163, 184);
             pdf.text("Image Unavailable", x + cardW / 2, y + 43, { align: 'center' });
@@ -1496,7 +1609,7 @@
 
         pdf.setFontSize(7.5); pdf.setFont('helvetica', 'normal'); pdf.setTextColor(71, 85, 105);
         if (chkAg) { pdf.text(`AG: ${(first.AG || '-').substring(0, 42)}`, x + 6, cY); cY += 4.5; }
-        
+
         if (chkWt) {
           const wts = group.rows.map(r => r.Weight);
           const min = Math.min(...wts).toFixed(3), max = Math.max(...wts).toFixed(3);
@@ -1514,11 +1627,11 @@
         if (chkVar) {
           const vars = Array.from(new Set(group.rows.map(r => r.Variant))).slice(0, 3);
           pdf.setFontSize(6.8); pdf.setTextColor(100, 116, 139);
-          pdf.text(`SKUs: ${vars.join(', ')}${group.rows.length > 3 ? '...' : ''}`, x + 6, cY);
+          pdf.text(`Variants: ${vars.join(', ')}${group.rows.length > 3 ? '...' : ''}`, x + 6, cY);
         }
       }
 
-      pdf.save(`Working_Selection_Visual_${new Date().toISOString().slice(0,10)}.pdf`);
+      pdf.save(`Working_Selection_Visual_${new Date().toISOString().slice(0, 10)}.pdf`);
       document.getElementById('exportModal').classList.remove('active');
     }
 
@@ -1534,7 +1647,7 @@
             cvs.width = w; cvs.height = h; const ctx = cvs.getContext('2d');
             ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
             res(cvs.toDataURL('image/jpeg', 0.8));
-          } catch(e) { rej(e); }
+          } catch (e) { rej(e); }
         };
         img.onerror = () => { clearTimeout(tId); rej('Err'); };
         tId = setTimeout(() => rej('Timeout'), 10000);
