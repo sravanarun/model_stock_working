@@ -41,7 +41,7 @@
     .header { width: 100%; max-width: 1240px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .header h2 { margin: 0; font-size: 1.15rem; color: var(--text-main); font-weight: 800; letter-spacing: -0.3px; }
-    .file-pill { font-size: 0.7rem; color: var(--text-muted); background: var(--panel-bg); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
+    .file-pill { font-size: 0.7rem; color: var(--text-muted); background: var(--panel-bg); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
     .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     /* Controls */
@@ -257,20 +257,20 @@
 <body>
 
   <!-- Hidden File Input -->
-  <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFileSelect(event)">
+  <input type="file" id="excelFileInput" accept=".json.gz,.gz,.json,.xlsx,.xls,.csv" style="display:none;" onchange="handleFileSelect(event)">
 
   <!-- Startup / Auto-Fetch Overlay -->
   <div class="upload-overlay" id="uploadOverlay">
     <div class="upload-card" id="dropZone">
       <div class="upload-icon">📊</div>
       <div class="upload-title" id="overlayTitle">Loading Catalog Data</div>
-      <div class="upload-sub" id="overlaySub">Fetching <b>data.xlsx</b> directly from repository...</div>
+      <div class="upload-sub" id="overlaySub">Fetching <b>data.json.gz</b> directly from repository...</div>
       <div class="upload-status" id="uploadStatus">
         <div class="spinner"></div>
-        <span id="uploadStatusText">Fetching data.xlsx...</span>
+        <span id="uploadStatusText">Fetching data.json.gz...</span>
       </div>
       <div class="upload-fallback-box" id="uploadFallbackBox">
-        <button type="button" class="upload-btn" onclick="document.getElementById('excelFileInput').click()">📂 Choose Excel File</button>
+        <button type="button" class="upload-btn" onclick="document.getElementById('excelFileInput').click()">📂 Choose Data File</button>
       </div>
     </div>
   </div>
@@ -490,7 +490,8 @@
   </div>
 
   <script>
-    const DATA_FILE_URL = './data.xlsx';
+    const DATA_JSON_GZ_URL = './data.json.gz';
+    const FALLBACK_XLSX_URL = './data.xlsx';
 
     let rawHeaders = [];
     let rawData = [];
@@ -504,12 +505,13 @@
 
     const BLANK_LBL = '(Blank)';
 
-    // Categorical Filters matching the cleaned data.xlsx
+    // Categorical Filters
     const filterConfig = [
       { key: 'AG', label: 'AG' },
       { key: 'Category', label: 'Category' },
       { key: 'Cluster', label: 'Cluster' },
       { key: 'MS_STATUS', label: 'MS STATUS' },
+      { key: 'Image_Source', label: 'Image Source' },
       { key: 'Karat', label: 'Karat' },
       { key: 'Size', label: 'Size' },
       { key: 'Finding', label: 'Finding' },
@@ -533,6 +535,7 @@
     ];
 
     const TANISHQ_CDN = "https://www.tanishq.co.in/on/demandware.static/-/Sites-Tanishq-product-catalog/default/images/hi-res/";
+    const JEWBRIDGE_BASE = "https://jewbridge.titanjew.in/CatalogImages/api/ImageFetch/?Type=ProductImages&ImageName=";
     const designImgCache = {};
 
     function escapeHtml(str) {
@@ -556,7 +559,7 @@
       return String(v).trim();
     }
 
-    /* ================= AUTO-FETCH + MANUAL UPLOAD ================= */
+    /* ================= AUTO-FETCH (.json.gz -> .xlsx) + MANUAL UPLOAD ================= */
     window.onload = () => {
       buildDrawer();
       setupDropZone();
@@ -573,8 +576,56 @@
       });
       dz.addEventListener('drop', e => {
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) processExcelFile(file);
+        if (file) processUploadedFile(file);
       });
+    }
+
+    async function decodeJsonArrayBuffer(ab) {
+      const bytes = new Uint8Array(ab);
+      const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+      let text;
+      if (isGzip) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('Browser does not support DecompressionStream("gzip"). Use Chrome, Edge, or Firefox.');
+        }
+        const ds = new DecompressionStream('gzip');
+        const stream = new Response(bytes).body.pipeThrough(ds);
+        text = await new Response(stream).text();
+      } else {
+        text = new TextDecoder('utf-8').decode(bytes);
+      }
+      return JSON.parse(text);
+    }
+
+    async function parseJsonPayload(ab, fileName) {
+      const statusText = document.getElementById('uploadStatusText');
+      statusText.innerText = `Decompressing ${fileName}...`;
+      await new Promise(r => setTimeout(r, 15));
+
+      const payload = await decodeJsonArrayBuffer(ab);
+
+      if (payload && Array.isArray(payload.cols) && Array.isArray(payload.rows)) {
+        await loadTabularData(payload.cols, payload.rows, fileName);
+      } else if (Array.isArray(payload) && payload.length > 0 && typeof payload[0] === 'object') {
+        const cols = Object.keys(payload[0]);
+        const rows = payload.map(obj => cols.map(c => obj[c]));
+        await loadTabularData(cols, rows, fileName);
+      } else {
+        throw new Error('Unsupported JSON structure. Expected { cols: [...], rows: [...] }.');
+      }
+    }
+
+    async function parseExcelArrayBuffer(ab, fileName) {
+      const statusText = document.getElementById('uploadStatusText');
+      statusText.innerText = `Parsing spreadsheet "${fileName}"...`;
+      await new Promise(r => setTimeout(r, 25));
+
+      const wb = XLSX.read(ab, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+      if (!rows || rows.length < 2) throw new Error('The sheet appears to be empty.');
+
+      await loadTabularData(rows[0], rows.slice(1), fileName);
     }
 
     async function autoFetchDataFile() {
@@ -583,28 +634,40 @@
       const fallback = document.getElementById('uploadFallbackBox');
       status.style.display = 'flex';
       fallback.style.display = 'none';
-      statusText.innerText = 'Fetching data.xlsx...';
+      statusText.innerText = 'Fetching data.json.gz...';
 
+      // 1. Primary: compressed data.json.gz
       try {
-        const resp = await fetch(DATA_FILE_URL, { cache: 'no-store' });
+        const resp = await fetch(DATA_JSON_GZ_URL, { cache: 'no-store' });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const ab = await resp.arrayBuffer();
-        await parseArrayBuffer(ab, 'data.xlsx');
-      } catch (err) {
-        status.style.display = 'none';
-        fallback.style.display = 'block';
-        document.getElementById('overlayTitle').innerText = 'Upload Working File';
-        document.getElementById('overlaySub').innerHTML = 'Could not auto-fetch <b>data.xlsx</b> (normal if opened directly via <code>file://</code>). Drop your Excel file here or browse.';
+        await parseJsonPayload(ab, 'data.json.gz');
+        return;
+      } catch (jsonErr) {
+        // 2. Secondary fallback: data.xlsx if present
+        try {
+          statusText.innerText = 'Fetching data.xlsx...';
+          const resp2 = await fetch(FALLBACK_XLSX_URL, { cache: 'no-store' });
+          if (!resp2.ok) throw new Error(`HTTP ${resp2.status}`);
+          const ab2 = await resp2.arrayBuffer();
+          await parseExcelArrayBuffer(ab2, 'data.xlsx');
+          return;
+        } catch (xlsxErr) {
+          status.style.display = 'none';
+          fallback.style.display = 'block';
+          document.getElementById('overlayTitle').innerText = 'Upload Catalog File';
+          document.getElementById('overlaySub').innerHTML = 'Could not auto-fetch <b>data.json.gz</b> (normal if opened directly via <code>file://</code>). Drop <b>data.json.gz</b> or an Excel file here to load.';
+        }
       }
     }
 
     function handleFileSelect(e) {
       const file = e.target.files && e.target.files[0];
-      if (file) processExcelFile(file);
+      if (file) processUploadedFile(file);
       e.target.value = '';
     }
 
-    function processExcelFile(file) {
+    function processUploadedFile(file) {
       const overlay = document.getElementById('uploadOverlay');
       const status = document.getElementById('uploadStatus');
       const statusText = document.getElementById('uploadStatusText');
@@ -617,27 +680,25 @@
       setTimeout(async () => {
         try {
           const ab = await file.arrayBuffer();
-          await parseArrayBuffer(ab, file.name);
+          const lower = file.name.toLowerCase();
+          if (lower.endsWith('.gz') || lower.endsWith('.json')) {
+            await parseJsonPayload(ab, file.name);
+          } else {
+            await parseExcelArrayBuffer(ab, file.name);
+          }
         } catch (err) {
           status.style.display = 'none';
           fallback.style.display = 'block';
           alert('Failed to load file: ' + (err.message || err));
         }
-      }, 30);
+      }, 25);
     }
 
-    async function parseArrayBuffer(ab, fileName) {
+    async function loadTabularData(headers, dataRows, fileName) {
       const status = document.getElementById('uploadStatus');
       const statusText = document.getElementById('uploadStatusText');
-      statusText.innerText = 'Parsing spreadsheet rows...';
-      await new Promise(r => setTimeout(r, 25));
 
-      const wb = XLSX.read(ab, { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-      if (!rows || rows.length < 2) throw new Error('The sheet appears to be empty.');
-
-      rawHeaders = rows[0].map(h => cleanStr(h));
+      rawHeaders = headers.map(h => cleanStr(h));
       const colIdx = {};
       rawHeaders.forEach((h, i) => {
         const key = h.toLowerCase();
@@ -671,17 +732,21 @@
       const iNat = getIdx('national sales');
       const iComp = getIdx('complexity');
       const iAttr = getIdx('attribute');
+      const iImgSrc = getIdx('image_source', 'image source');
+      const iImgCond = getIdx('image_condition', 'image condition');
+      const iImgUrl = getIdx('image_url', 'image url');
 
-      if (iVar === -1) throw new Error('Could not find a "Variant" column in the Excel file.');
+      if (iVar === -1) throw new Error('Could not find a "Variant" column in the file.');
 
-      statusText.innerText = `Indexing ${(rows.length - 1).toLocaleString('en-IN')} variants...`;
-      await new Promise(r => setTimeout(r, 20));
+      statusText.innerText = `Indexing ${dataRows.length.toLocaleString('en-IN')} variants...`;
+      await new Promise(r => setTimeout(r, 15));
 
-      const parsed = [];
+      const parsed = new Array(dataRows.length);
+      let pLen = 0;
       const dMap = new Map();
 
-      for (let r = 1; r < rows.length; r++) {
-        const row = rows[r];
+      for (let r = 0; r < dataRows.length; r++) {
+        const row = dataRows[r];
         const variant = cleanStr(row[iVar]);
         if (!variant) continue;
 
@@ -708,6 +773,9 @@
           MS_STATUS: iMsStatus !== -1 ? cleanStr(row[iMsStatus]) : '',
           Complexity: iComp !== -1 ? cleanStr(row[iComp]) : '',
           Attribute: iAttr !== -1 ? cleanStr(row[iAttr]) : '',
+          Image_Source: iImgSrc !== -1 ? cleanStr(row[iImgSrc]) : '',
+          Image_Condition: iImgCond !== -1 ? cleanStr(row[iImgCond]) : '',
+          Image_URL: iImgUrl !== -1 ? cleanStr(row[iImgUrl]) : '',
           Weight: wt.val, wtBlank: wt.isBlank,
           Value: val.val, valBlank: val.isBlank,
           BTQSales: btq.val, btqBlank: btq.isBlank,
@@ -718,12 +786,13 @@
           rawRow: row
         };
 
-        parsed.push(obj);
+        parsed[pLen++] = obj;
         let dList = dMap.get(design);
         if (!dList) { dList = []; dMap.set(design, dList); }
         dList.push(obj);
       }
 
+      parsed.length = pLen;
       rawData = parsed;
       designAllRowsMap = dMap;
       selectedVariants.clear();
@@ -1191,6 +1260,7 @@
       }).join('');
 
       loadDesignImage('mainImg', 'mainLoader', 'mainFallback', g);
+      preloadNextImage();
 
       if (isLightboxOpen) {
         document.getElementById('lbDesignCode').innerText = g.design;
@@ -1233,19 +1303,46 @@
       document.getElementById('stat-idx').innerText = "0";
     }
 
-    /* ================= 3-RULE IMAGE LOADER ================= */
+    /* ================= DIRECT VERIFIED IMAGE LOADER ================= */
+    function getVerifiedImageUrl(group) {
+      for (let i = 0; i < group.rows.length; i++) {
+        if (group.rows[i].Image_URL) return group.rows[i].Image_URL;
+      }
+      return '';
+    }
+
     function buildImageQueue(group) {
       const design = group.design;
+      const jwBase = `${JEWBRIDGE_BASE}${design}`;
+      const urls = [];
+      const addUnique = (u) => { if (u && !urls.includes(u)) urls.push(u); };
+
+      const verified = getVerifiedImageUrl(group);
+      if (verified) {
+        // Use pre-verified permanent URL directly (zero wasted 404 requests)
+        addUnique(verified);
+        addUnique(`${jwBase}.jpg`);
+        addUnique(`${jwBase}.JPG`);
+        return urls;
+      }
+
+      // Fallback 3-rule queue if an older raw Excel without Image_URL is uploaded
       const vc = group.rows[0].Variant;
       const vc13 = vc.length === 14 ? (vc.slice(0, 9) + vc.slice(10)) : null;
-
-      const urls = [`${TANISHQ_CDN}${vc}_1.jpg`];
-      if (vc13) urls.push(`${TANISHQ_CDN}${vc13}_1.jpg`);
-
-      const jwBase = `https://jewbridge.titanjew.in/CatalogImages/api/ImageFetch/?Type=ProductImages&ImageName=${design}`;
-      urls.push(`${jwBase}.jpg`, `${jwBase}.JPG`);
-
+      addUnique(`${TANISHQ_CDN}${vc}_1.jpg`);
+      if (vc13) addUnique(`${TANISHQ_CDN}${vc13}_1.jpg`);
+      addUnique(`${jwBase}.jpg`);
+      addUnique(`${jwBase}.JPG`);
       return urls;
+    }
+
+    function preloadNextImage() {
+      const nextGroup = filteredGroups[currentIndex + 1];
+      if (!nextGroup || designImgCache[nextGroup.design]) return;
+      const url = getVerifiedImageUrl(nextGroup);
+      if (!url) return;
+      const pre = new Image();
+      pre.src = url;
     }
 
     function loadDesignImage(imgId, loaderId, fallbackId, group) {
@@ -1536,7 +1633,7 @@
 
         const rowObj = {};
         for (let c = 0; c < rawHeaders.length; c++) {
-          if (rawHeaders[c]) rowObj[rawHeaders[c]] = r.rawRow[c];
+          if (rawHeaders[c]) rowObj[rawHeaders[c]] = r.rawRow[c] === null ? '' : r.rawRow[c];
         }
         rowObj['Recognised Remarks'] = remarksMap[r.Design] || '';
         exportRows.push(rowObj);
@@ -1575,85 +1672,4 @@
       for (let i = 0; i < selectedGroups.length; i++) {
         if (i > 0 && i % itemsPerPage === 0) pdf.addPage();
 
-        const group = selectedGroups[i];
-        const d = group.design;
-        const first = group.rows[0];
-
-        const pos = i % itemsPerPage;
-        const x = startX + (pos % cols) * (cardW + gapX), y = startY + Math.floor(pos / cols) * (cardH + gapY);
-
-        pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.4);
-        pdf.setFillColor(255, 255, 255);
-        pdf.roundedRect(x, y, cardW, cardH, 3, 3, 'FD');
-
-        const url = `https://jewbridge.titanjew.in/CatalogImages/api/ImageFetch/?Type=ProductImages&ImageName=${d}`;
-        try {
-          const b64 = await fetchImg64(`${url}.jpg`);
-          pdf.addImage(b64, 'JPEG', x + imgOffsetX, y + 4, imgS, imgS);
-        } catch (e1) {
-          try {
-            const b64_2 = await fetchImg64(`${url}.JPG`);
-            pdf.addImage(b64_2, 'JPEG', x + imgOffsetX, y + 4, imgS, imgS);
-          } catch (e2) {
-            pdf.setFillColor(248, 250, 252); pdf.rect(x + imgOffsetX, y + 4, imgS, imgS, 'F');
-            pdf.setFontSize(8); pdf.setTextColor(148, 163, 184);
-            pdf.text("Image Unavailable", x + cardW / 2, y + 43, { align: 'center' });
-          }
-        }
-
-        pdf.setDrawColor(241, 245, 249); pdf.line(x + 5, y + 84, x + cardW - 5, y + 84);
-
-        let cY = y + 89;
-        pdf.setFontSize(10); pdf.setFont('helvetica', 'bold'); pdf.setTextColor(15, 23, 42);
-        pdf.text(d, x + 6, cY); cY += 5;
-
-        pdf.setFontSize(7.5); pdf.setFont('helvetica', 'normal'); pdf.setTextColor(71, 85, 105);
-        if (chkAg) { pdf.text(`AG: ${(first.AG || '-').substring(0, 42)}`, x + 6, cY); cY += 4.5; }
-
-        if (chkWt) {
-          const wts = group.rows.map(r => r.Weight);
-          const min = Math.min(...wts).toFixed(3), max = Math.max(...wts).toFixed(3);
-          pdf.text(`WT: ${min === max ? min + 'g' : min + '-' + max + 'g'}`, x + 6, cY); cY += 4.5;
-        }
-
-        if (chkSales) {
-          const mBtq = formatSalesMetric(group.rows, 'BTQSales', 'btqBlank').text;
-          const mReg = formatSalesMetric(group.rows, 'RegionSales', 'regBlank').text;
-          const mUni = formatSalesMetric(group.rows, 'UnifiedSales', 'uniBlank').text;
-          const mNat = formatSalesMetric(group.rows, 'NationalSales', 'natBlank').text;
-          pdf.text(`Sales: BTQ ${mBtq} | Reg ${mReg} | Uni ${mUni} | Nat ${mNat}`, x + 6, cY); cY += 4.5;
-        }
-
-        if (chkVar) {
-          const vars = Array.from(new Set(group.rows.map(r => r.Variant))).slice(0, 3);
-          pdf.setFontSize(6.8); pdf.setTextColor(100, 116, 139);
-          pdf.text(`Variants: ${vars.join(', ')}${group.rows.length > 3 ? '...' : ''}`, x + 6, cY);
-        }
-      }
-
-      pdf.save(`Working_Selection_Visual_${new Date().toISOString().slice(0, 10)}.pdf`);
-      document.getElementById('exportModal').classList.remove('active');
-    }
-
-    function fetchImg64(url) {
-      return new Promise((res, rej) => {
-        const img = new Image(); let tId; img.crossOrigin = 'Anonymous';
-        img.onload = () => {
-          clearTimeout(tId);
-          try {
-            const cvs = document.createElement('canvas');
-            let w = img.naturalWidth || 400, h = img.naturalHeight || 400;
-            if (w > 500 || h > 500) { const r = Math.min(500 / w, 500 / h); w *= r; h *= r; }
-            cvs.width = w; cvs.height = h; const ctx = cvs.getContext('2d');
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
-            res(cvs.toDataURL('image/jpeg', 0.8));
-          } catch (e) { rej(e); }
-        };
-        img.onerror = () => { clearTimeout(tId); rej('Err'); };
-        tId = setTimeout(() => rej('Timeout'), 10000);
-        img.src = url;
-      });
-    }
-  </script>
-</body>
-</html>
+        const group = selectedGroups
