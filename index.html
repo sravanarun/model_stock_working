@@ -594,7 +594,8 @@
       } else {
         text = new TextDecoder('utf-8').decode(bytes);
       }
-      return JSON.parse(text);
+      const safeText = text.replace(/(?<=[:,\[])\s*(?:NaN|-?Infinity)\s*(?=[,\]\}])/g, 'null');
+return JSON.parse(safeText);
     }
 
     async function parseJsonPayload(ab, fileName) {
