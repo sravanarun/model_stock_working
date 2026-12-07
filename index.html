@@ -1672,4 +1672,91 @@
       for (let i = 0; i < selectedGroups.length; i++) {
         if (i > 0 && i % itemsPerPage === 0) pdf.addPage();
 
-        const group = selectedGroups
+        const group = selectedGroups[i];
+        const d = group.design;
+        const first = group.rows[0];
+
+        const pos = i % itemsPerPage;
+        const x = startX + (pos % cols) * (cardW + gapX), y = startY + Math.floor(pos / cols) * (cardH + gapY);
+
+        pdf.setDrawColor(203, 213, 225); pdf.setLineWidth(0.4);
+        pdf.setFillColor(255, 255, 255);
+        pdf.roundedRect(x, y, cardW, cardH, 3, 3, 'FD');
+
+        // Try verified Image_URL first, then Jewbridge .jpg / .JPG fallback
+        const jwBase = `${JEWBRIDGE_BASE}${d}`;
+        const pdfCandidates = [];
+        const verifiedUrl = getVerifiedImageUrl(group);
+        if (verifiedUrl) pdfCandidates.push(verifiedUrl);
+        if (!pdfCandidates.includes(`${jwBase}.jpg`)) pdfCandidates.push(`${jwBase}.jpg`);
+        if (!pdfCandidates.includes(`${jwBase}.JPG`)) pdfCandidates.push(`${jwBase}.JPG`);
+
+        let b64 = null;
+        for (const u of pdfCandidates) {
+          try { b64 = await fetchImg64(u); break; } catch (_) {}
+        }
+
+        if (b64) {
+          pdf.addImage(b64, 'JPEG', x + imgOffsetX, y + 4, imgS, imgS);
+        } else {
+          pdf.setFillColor(248, 250, 252); pdf.rect(x + imgOffsetX, y + 4, imgS, imgS, 'F');
+          pdf.setFontSize(8); pdf.setTextColor(148, 163, 184);
+          pdf.text("Image Unavailable", x + cardW / 2, y + 43, { align: 'center' });
+        }
+
+        pdf.setDrawColor(241, 245, 249); pdf.line(x + 5, y + 84, x + cardW - 5, y + 84);
+
+        let cY = y + 89;
+        pdf.setFontSize(10); pdf.setFont('helvetica', 'bold'); pdf.setTextColor(15, 23, 42);
+        pdf.text(d, x + 6, cY); cY += 5;
+
+        pdf.setFontSize(7.5); pdf.setFont('helvetica', 'normal'); pdf.setTextColor(71, 85, 105);
+        if (chkAg) { pdf.text(`AG: ${(first.AG || '-').substring(0, 42)}`, x + 6, cY); cY += 4.5; }
+
+        if (chkWt) {
+          const wts = group.rows.map(r => r.Weight);
+          const min = Math.min(...wts).toFixed(3), max = Math.max(...wts).toFixed(3);
+          pdf.text(`WT: ${min === max ? min + 'g' : min + '-' + max + 'g'}`, x + 6, cY); cY += 4.5;
+        }
+
+        if (chkSales) {
+          const mBtq = formatSalesMetric(group.rows, 'BTQSales', 'btqBlank').text;
+          const mReg = formatSalesMetric(group.rows, 'RegionSales', 'regBlank').text;
+          const mUni = formatSalesMetric(group.rows, 'UnifiedSales', 'uniBlank').text;
+          const mNat = formatSalesMetric(group.rows, 'NationalSales', 'natBlank').text;
+          pdf.text(`Sales: BTQ ${mBtq} | Reg ${mReg} | Uni ${mUni} | Nat ${mNat}`, x + 6, cY); cY += 4.5;
+        }
+
+        if (chkVar) {
+          const vars = Array.from(new Set(group.rows.map(r => r.Variant))).slice(0, 3);
+          pdf.setFontSize(6.8); pdf.setTextColor(100, 116, 139);
+          pdf.text(`Variants: ${vars.join(', ')}${group.rows.length > 3 ? '...' : ''}`, x + 6, cY);
+        }
+      }
+
+      pdf.save(`Working_Selection_Visual_${new Date().toISOString().slice(0, 10)}.pdf`);
+      document.getElementById('exportModal').classList.remove('active');
+    }
+
+    function fetchImg64(url) {
+      return new Promise((res, rej) => {
+        const img = new Image(); let tId; img.crossOrigin = 'Anonymous';
+        img.onload = () => {
+          clearTimeout(tId);
+          try {
+            const cvs = document.createElement('canvas');
+            let w = img.naturalWidth || 400, h = img.naturalHeight || 400;
+            if (w > 500 || h > 500) { const r = Math.min(500 / w, 500 / h); w *= r; h *= r; }
+            cvs.width = w; cvs.height = h; const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            res(cvs.toDataURL('image/jpeg', 0.8));
+          } catch (e) { rej(e); }
+        };
+        img.onerror = () => { clearTimeout(tId); rej('Err'); };
+        tId = setTimeout(() => rej('Timeout'), 10000);
+        img.src = url;
+      });
+    }
+  </script>
+</body>
+</html>
